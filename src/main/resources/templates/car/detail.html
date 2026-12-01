@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${car.carNo}, ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>
+      <span th:text="'Nonconformity ' + ${car.carNo}">NC</span>
+      <span class="tag" th:classappend="${car.status.tone}" th:text="${car.status.label}">Status</span>
+      <span class="tag red" th:if="${car.overdue}">Overdue</span>
+    </h1>
+    <div class="actions"><a class="btn" th:href="@{/car}">My NC actions</a></div>
+  </div>
+
+  <!-- Where the NC is in its life cycle -->
+  <ol class="stepper" th:unless="${car.status.name() == 'CANCELLED'}" th:with="s=${car.status.name()}">
+    <li th:classappend="${s == 'DRAFT'} ? 'current' : 'done'">Raised</li>
+    <li th:classappend="${s == 'RAISED'} ? 'current' : (${s == 'DRAFT'} ? '' : 'done')">Auditee response</li>
+    <li th:classappend="${s == 'RESPONSE_SUBMITTED'} ? 'current' : (${s == 'ACTION_IN_PROGRESS' or s == 'EVIDENCE_SUBMITTED' or s == 'CLOSED'} ? 'done' : '')">Auditor review</li>
+    <li th:classappend="${s == 'ACTION_IN_PROGRESS'} ? 'current' : (${s == 'EVIDENCE_SUBMITTED' or s == 'CLOSED'} ? 'done' : '')">Actions &amp; evidence</li>
+    <li th:classappend="${s == 'EVIDENCE_SUBMITTED'} ? 'current' : (${s == 'CLOSED'} ? 'done' : '')">Verification</li>
+    <li th:classappend="${s == 'CLOSED'} ? 'done'">Closed</li>
+  </ol>
+
+  <div class="flash info" th:if="${car.status.name() == 'DRAFT'}">
+    This NC is a draft. It will be issued to the auditee when the auditor marks the audit complete.
+  </div>
+  <div class="flash err" th:if="${lastSetback != null}">
+    <strong th:text="${lastSetback.typeLabel} + ' by ' + ${lastSetback.actor} + ':'">Returned:</strong>
+    <span class="pre" th:text="${lastSetback.comment}">reason</span>
+  </div>
+  <div class="flash err" th:if="${car.status.open and !auditeeHasAccount}">
+    The auditee has no sign-in account, so they can't respond. Create one under User Accounts, or reassign the NC.
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <h2>Finding</h2>
+        <p class="pre" th:text="${car.statement}">Statement</p>
+      </div>
+
+      <!-- Step 1: auditee response -->
+      <div class="card" th:if="${isAuditee and car.status.name() == 'RAISED'}">
+        <h2>Your response</h2>
+        <p class="muted">Explain why this happened, what you've done straight away, and what you'll change so it doesn't happen again.
+          <span th:if="${car.responseDue}" th:text="'Due by ' + ${car.responseDue} + '.'"></span></p>
+        <form class="form" method="post" th:action="@{/car/{id}/response(id=${car.id})}">
+          <div class="field" th:classappend="${errors['rootCause']} ? 'has-error'">
+            <label for="rootCause" class="req">Root cause</label>
+            <textarea id="rootCause" name="rootCause" rows="4" required
+                      th:text="${draft != null} ? ${draft['rootCause']} : ${car.rootCause}"></textarea>
+            <small class="help">Why did it happen? Asking "why" repeatedly (5 whys) usually gets past the symptom.</small>
+            <p class="error" th:if="${errors['rootCause']}" th:text="${errors['rootCause']}"></p>
+          </div>
+          <div class="field" th:classappend="${errors['correction']} ? 'has-error'">
+            <label for="correction" class="req">Correction (immediate fix)</label>
+            <textarea id="correction" name="correction" rows="3" required
+                      th:text="${draft != null} ? ${draft['correction']} : ${car.correction}"></textarea>
+            <p class="error" th:if="${errors['correction']}" th:text="${errors['correction']}"></p>
+          </div>
+          <div class="field" th:classappend="${errors['correctiveActionPlan']} ? 'has-error'">
+            <label for="correctiveActionPlan" class="req">Corrective action (to stop it recurring)</label>
+            <textarea id="correctiveActionPlan" name="correctiveActionPlan" rows="4" required
+                      th:text="${draft != null} ? ${draft['correctiveActionPlan']} : ${car.correctiveActionPlan}"></textarea>
+            <p class="error" th:if="${errors['correctiveActionPlan']}" th:text="${errors['correctiveActionPlan']}"></p>
+          </div>
+          <div class="field" th:classappend="${errors['targetDate']} ? 'has-error'">
+            <label for="targetDate" class="req">Target completion date</label>
+            <input type="date" id="targetDate" name="targetDate" required th:attr="min=${today}"
+                   th:value="${draft != null} ? ${draft['targetDate']} : ${car.targetDate}">
+            <p class="error" th:if="${errors['targetDate']}" th:text="${errors['targetDate']}"></p>
+          </div>
+          <div class="buttons"><button type="submit" class="btn primary">Submit to auditor</button></div>
+        </form>
+      </div>
+
+      <div class="card" th:if="${car.rootCause != null and !(isAuditee and car.status.name() == 'RAISED')}">
+        <h2>Auditee response</h2>
+        <dl class="summary">
+          <dt>Root cause</dt><dd class="pre" th:text="${car.rootCause}"></dd>
+          <dt>Correction</dt><dd class="pre" th:text="${car.correction}"></dd>
+          <dt>Corrective action</dt><dd class="pre" th:text="${car.correctiveActionPlan}"></dd>
+          <dt>Target date</dt><dd th:text="${car.targetDate}"></dd>
+        </dl>
+      </div>
+
+      <!-- Step 2: auditor reviews the response -->
+      <div class="card" th:if="${isReviewer and car.status.name() == 'RESPONSE_SUBMITTED'}">
+        <h2>Review the response</h2>
+        <p class="muted">Accept if the root cause is credible and the actions address it. Otherwise return it with what needs to change.</p>
+        <form class="form" method="post" th:action="@{/car/{id}/review(id=${car.id})}">
+          <div class="field">
+            <label for="reviewComment">Comment <span class="muted">(required when returning)</span></label>
+            <textarea id="reviewComment" name="comment" rows="3"></textarea>
+          </div>
+          <div class="buttons">
+            <button type="submit" name="decision" value="accept" class="btn primary">Accept response</button>
+            <button type="submit" name="decision" value="return" class="btn danger">Return for rework</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step 3: closure evidence -->
+      <div class="card" th:if="${car.status.name() == 'ACTION_IN_PROGRESS' or car.status.name() == 'EVIDENCE_SUBMITTED' or car.status.name() == 'CLOSED' or !#lists.isEmpty(car.attachments)}">
+        <h2>Closure evidence</h2>
+        <p class="muted" th:if="${isAuditee and car.status.name() == 'ACTION_IN_PROGRESS'}">
+          Carry out the actions, then upload records that prove they were done, such as revised procedures, training records, photos, inspection reports or system screenshots.
+          <span th:if="${car.targetDate}" th:text="'Target date ' + ${car.targetDate} + '.'"></span>
+        </p>
+        <table class="grid compact" th:unless="${#lists.isEmpty(car.attachments)}">
+          <thead><tr><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="a : ${car.attachments}">
+              <td><a th:href="@{/car/{id}/files/{f}(id=${car.id}, f=${a.id})}" th:text="${a.fileName}">file</a></td>
+              <td th:text="${a.sizeLabel}"></td>
+              <td th:text="${a.uploadedBy} + ', ' + ${@fmt.dateTime(a.uploadedAt)}"></td>
+              <td class="row-actions">
+                <span class="tag grey" th:unless="${a.submitted}">Not yet submitted</span>
+                <form th:if="${isAuditee and car.status.name() == 'ACTION_IN_PROGRESS' and !a.submitted}" class="inline"
+                      method="post" th:action="@{/car/{id}/files/{f}/delete(id=${car.id}, f=${a.id})}" data-confirm="Remove this file?">
+                  <button type="submit" class="link danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted" th:if="${#lists.isEmpty(car.attachments)}">No files uploaded yet.</p>
+        <dl class="summary" th:if="${car.evidenceSummary != null}">
+          <dt>Summary</dt><dd class="pre" th:text="${car.evidenceSummary}"></dd>
+        </dl>
+
+        <th:block th:if="${isAuditee and car.status.name() == 'ACTION_IN_PROGRESS'}">
+          <form class="form upload" method="post" enctype="multipart/form-data" th:action="@{/car/{id}/files(id=${car.id})}">
+            <div class="field">
+              <label for="files">Add files</label>
+              <input type="file" id="files" name="files" multiple
+                     accept=".pdf,.png,.jpg,.jpeg,.gif,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.msg,.eml,.zip">
+              <small class="help" th:text="'PDF, images, Office, text, email or ZIP; up to 10 MB each, ' + ${maxFiles} + ' files per NC.'">help</small>
+            </div>
+            <div class="buttons"><button type="submit" class="btn">Upload</button></div>
+          </form>
+          <form class="form" method="post" th:action="@{/car/{id}/evidence(id=${car.id})}" th:unless="${#lists.isEmpty(car.attachments)}">
+            <div class="field">
+              <label for="summary" class="req">What was done</label>
+              <textarea id="summary" name="summary" rows="3" required th:text="${car.evidenceSummary}"></textarea>
+              <small class="help">Summarise the actions completed and what each file shows.</small>
+            </div>
+            <div class="buttons"><button type="submit" class="btn primary">Submit evidence for verification</button></div>
+          </form>
+        </th:block>
+      </div>
+
+      <!-- Step 4: auditor verifies -->
+      <div class="card" th:if="${isReviewer and car.status.name() == 'EVIDENCE_SUBMITTED'}">
+        <h2>Verify and close</h2>
+        <p class="muted">Check that the evidence shows the corrective action was carried out and is effective.</p>
+        <form class="form" method="post" th:action="@{/car/{id}/verify(id=${car.id})}">
+          <div class="field">
+            <label for="verifyComment">Comment <span class="muted">(required when rejecting)</span></label>
+            <textarea id="verifyComment" name="comment" rows="3"></textarea>
+          </div>
+          <div class="field">
+            <label for="newTargetDate">New target date <span class="muted">(optional, when rejecting)</span></label>
+            <input type="date" id="newTargetDate" name="newTargetDate" th:attr="min=${today}">
+          </div>
+          <div class="buttons">
+            <button type="submit" name="decision" value="close" class="btn primary">Verify and close</button>
+            <button type="submit" name="decision" value="reject" class="btn danger">Reject evidence</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h2>Details</h2>
+        <dl class="summary stacked">
+          <dt>Audit cycle</dt><dd th:text="${car.cycle.code}"></dd>
+          <dt>Department</dt><dd th:text="${car.department.name}"></dd>
+          <dt>Standard / clause</dt><dd th:text="${car.entry.requirement.clause}"></dd>
+          <dt>Grade</dt><dd th:text="${car.findingCategory.description}"></dd>
+          <dt>Auditor</dt><dd th:text="${car.auditor.fullName}"></dd>
+          <dt>Auditee</dt><dd th:text="${car.auditee.fullName}"></dd>
+          <dt th:if="${car.raisedDate}">Issued</dt><dd th:if="${car.raisedDate}" th:text="${car.raisedDate}"></dd>
+          <dt th:if="${car.responseDue}">Response due</dt><dd th:if="${car.responseDue}" th:text="${car.responseDue}"></dd>
+          <dt th:if="${car.targetDate}">Target date</dt><dd th:if="${car.targetDate}" th:text="${car.targetDate}"></dd>
+          <dt th:if="${car.closedDate}">Closed</dt><dd th:if="${car.closedDate}" th:text="${car.closedDate}"></dd>
+        </dl>
+      </div>
+
+      <div class="card" th:if="${reassignTo != null}">
+        <h2>Reassign</h2>
+        <form class="form" method="post" th:action="@{/car/{id}/reassign(id=${car.id})}">
+          <div class="field">
+            <label for="auditeeId">New auditee</label>
+            <select id="auditeeId" name="auditeeId" required>
+              <option value="">— choose —</option>
+              <option th:each="e : ${reassignTo}" th:value="${e.id}" th:text="${e.fullName}" th:disabled="${e.id == car.auditee.id}">Employee</option>
+            </select>
+          </div>
+          <div class="field"><label for="reassignComment">Reason</label><input type="text" id="reassignComment" name="comment"></div>
+          <div class="buttons"><button type="submit" class="btn">Reassign</button></div>
+        </form>
+      </div>
+
+      <div class="card" th:if="${isManager and car.status.open}">
+        <h2>Cancel NC</h2>
+        <form class="form" method="post" th:action="@{/car/{id}/cancel(id=${car.id})}" data-confirm="Cancel this NC? This can't be undone.">
+          <div class="field"><label for="reason" class="req">Reason</label><input type="text" id="reason" name="reason" required></div>
+          <div class="buttons"><button type="submit" class="btn danger">Cancel NC</button></div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>History</h2>
+        <ol class="timeline">
+          <li th:each="ev : ${car.events}" th:classappend="${ev.setback} ? 'setback'">
+            <div class="when" th:text="${@fmt.dateTime(ev.at)}">time</div>
+            <div><strong th:text="${ev.typeLabel}">event</strong> <span class="muted" th:text="'by ' + ${ev.actor}"></span></div>
+            <div class="pre" th:if="${ev.comment}" th:text="${ev.comment}">comment</div>
+          </li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Checklist library', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>Checklist library</h1>
+    <div class="actions"><a class="btn" th:href="@{/standards}">Back to standards</a></div>
+  </div>
+  <p class="muted">Ready-made audit checklists for common standards and good-practice areas. Import one to create the standard,
+    its clauses and a requirement for each question in the departments you choose. You can then edit, add or remove
+    requirements like any others. The questions are written for IAMS and summarise each clause; they are not the text of the standards.</p>
+  <div class="toolbar">
+    <input type="search" class="filter" data-filter="lib" placeholder="Filter by standard or industry…" aria-label="Filter">
+  </div>
+  <div class="table-wrap">
+  <table class="grid" id="lib">
+    <thead><tr><th>Standard</th><th>About</th><th>For</th><th>Clauses</th><th>Questions</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="t : ${templates}">
+        <td><strong th:text="${t.name()}">name</strong></td>
+        <td th:text="${t.title()}">title</td>
+        <td class="muted" th:text="${t.industries()}">industries</td>
+        <td th:text="${#lists.size(t.clauses())}">0</td>
+        <td th:text="${t.questionCount()}">0</td>
+        <td class="row-actions">
+          <span class="tag green" th:if="${library.isImported(t)}">Imported</span>
+          <a class="btn small" th:classappend="${!library.isImported(t)} ? 'primary'" th:href="@{/standards/library/{id}(id=${t.id()})}"
+             th:text="${library.isImported(t)} ? 'View' : 'Preview & import'">Open</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# IAMS with a PostgreSQL database, on one host.
+#
+#   1. Copy example.env to .env in this folder and set the passwords.
+#   2. docker compose up -d --build
+#   3. Open http://<host>:8080 (put an HTTPS proxy in front for real use; see CONFIGURATION.md).
+#
+# Data lives in the "iams-db" volume. Back it up (see CONFIGURATION.md -> Backups).
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: iams
+      POSTGRES_USER: iams_app
+      POSTGRES_PASSWORD: ${IAMS_DB_PASSWORD:?Set IAMS_DB_PASSWORD in .env}
+    volumes:
+      - iams-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iams_app -d iams"]
+      interval: 10s
+      retries: 10
+
+  iams:
+    build: ../..
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      IAMS_DB_URL: jdbc:postgresql://db:5432/iams
+      IAMS_DB_USER: iams_app
+      IAMS_DB_PASSWORD: ${IAMS_DB_PASSWORD}
+      IAMS_ADMIN_PASSWORD: ${IAMS_ADMIN_PASSWORD:-}
+      IAMS_ORG_NAME: ${IAMS_ORG_NAME:-}
+      IAMS_TIMEZONE: ${IAMS_TIMEZONE:-UTC}
+      IAMS_SECURE_COOKIE: ${IAMS_SECURE_COOKIE:-false}
+      IAMS_FORWARD_HEADERS: ${IAMS_FORWARD_HEADERS:-none}
+
+volumes:
+  iams-db:

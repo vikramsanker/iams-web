@@ -1,0 +1,30 @@
+@name AS9100D
+@title Aviation, space and defence quality management systems (requirements in addition to ISO 9001)
+@industries Aerospace, defence
+== 7.3 | Awareness
+- Are staff aware of their contribution to product safety, conformity and ethical behaviour? | Awareness training; interviews
+== 8.1.1 | Operational risk management
+- Are operational risks identified, assessed and mitigated, with acceptance by an authority? | Risk register
+== 8.1.2 | Configuration management
+- Is product configuration identified and controlled through its life cycle? | Configuration records; baselines
+== 8.1.3 | Product safety
+- Are product safety risks assessed and managed? | Safety assessments
+== 8.1.4 | Prevention of counterfeit parts
+- Are controls in place to prevent counterfeit or suspect parts entering products? | Procurement controls; training; reports
+== 8.4.1 | Control of externally provided processes, products and services
+- Is there a register of external providers with approval status and scope? | Approved supplier register
+- Are external providers' delivery and quality performance reviewed? | Supplier scorecards
+== 8.5.1.1 | Control of equipment, tools and software programs
+- Are production equipment, tools and software validated before use and maintained? | Validation and maintenance records
+== 8.5.1.2 | Validation and control of special processes
+- Are special processes qualified and controlled? | Process qualifications; operator certifications
+== 8.5.1.3 | Production process verification
+- Is a first article inspection done for new parts and after changes? | First article inspection reports
+== 8.5.2 | Identification and traceability
+- Is traceability maintained as required by the customer and regulations? | Traceability records
+== 8.5.5 | Post-delivery activities
+- Are in-service issues collected, analysed and acted on? | Field reports; investigations
+== 8.7 | Control of nonconforming outputs
+- Is nonconforming product dispositioned by authorised people, with customer notification where required? | Nonconformance reports; MRB records
+== 9.1.1 | Monitoring, measurement, analysis and evaluation
+- Are on-time delivery and product conformity performance monitored? | Delivery and quality KPIs

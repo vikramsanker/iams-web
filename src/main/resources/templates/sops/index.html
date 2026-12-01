@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('SOPs & documents', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>SOPs &amp; documents</h1>
+    <div class="actions" th:if="${isController}">
+      <a class="btn" th:href="@{/sop-manage}">Manage documents</a>
+      <a class="btn primary" th:href="@{/sop-manage/new}">Upload document</a>
+    </div>
+  </div>
+
+  <div class="sop-shell">
+    <nav class="sop-list card" aria-label="Documents">
+      <input type="search" class="filter" data-filter-list="sop-items" placeholder="Search documents…" aria-label="Search documents">
+      <p class="muted small" th:text="${count} + ' documents in use'">0 documents</p>
+      <div id="sop-items">
+        <div class="sop-group" th:each="g : ${groups}">
+          <h4 th:text="${g.key}">Department</h4>
+          <a th:each="d : ${g.value}" class="sop-item" target="sop-viewer"
+             th:href="@{/sops/{id}/view(id=${d.id})}" th:attr="data-doc=${d.id}"
+             th:classappend="${selected != null and selected == d.id} ? 'active'">
+            <span class="sop-no" th:text="${d.docNo}">SOP-001</span>
+            <span class="sop-title" th:text="${d.title}">Title</span>
+            <span class="sop-meta">
+              <span th:text="'Rev ' + ${d.current.revision}">Rev 1</span> ·
+              <span th:text="${d.current.format}">PDF</span>
+              <span class="tag amber" th:if="${d.reviewOverdue}">Review overdue</span>
+            </span>
+          </a>
+        </div>
+        <p class="muted" th:if="${count == 0}">No documents have been uploaded yet.</p>
+      </div>
+    </nav>
+    <div class="sop-viewer card">
+      <iframe name="sop-viewer" title="Document viewer"
+              th:src="${selected != null} ? @{/sops/{id}/view(id=${selected})} : @{/sops/welcome}"></iframe>
+    </div>
+  </div>
+</section>
+</body>
+</html>

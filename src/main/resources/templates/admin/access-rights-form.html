@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Access Rights', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="'Access rights: ' + ${role.name}">Access rights</h1>
+    <div class="actions"><a class="btn" th:href="@{/access-rights}">Back</a></div>
+  </div>
+  <form class="card form" method="post" th:action="@{/access-rights/{id}(id=${role.id})}">
+    <fieldset th:each="g : ${groups}">
+      <legend th:text="${g.label}">Group</legend>
+      <label class="check-row" th:each="p : ${permissions}" th:if="${p.group == g}">
+        <input type="checkbox" name="permissions" th:value="${p.name()}" th:checked="${role.permissions.contains(p)}">
+        <span th:text="${p.label}">Permission</span>
+      </label>
+    </fieldset>
+    <div class="buttons">
+      <button type="submit" class="btn primary">Save</button>
+      <a class="btn" th:href="@{/access-rights}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <div th:fragment="bars(chart)">
+      <h3 th:text="${chart.title()}">Chart</h3>
+      <table class="grid compact" th:unless="${#lists.isEmpty(chart.rows())}">
+        <tbody>
+          <tr th:each="row : ${chart.rows()}">
+            <td th:text="${row.label()}"></td>
+            <td class="bar-cell"><span class="bar" th:attr="data-pct=${row.percentOf(chart.max())}"></span><span th:text="${row.count()}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" th:if="${#lists.isEmpty(chart.rows())}">No data yet.</p>
+    </div>
+    <!-- Single-series horizontal bars for the dashboard. -->
+    <div th:fragment="hbars(bars, emptyText)">
+      <table class="grid compact bars" th:unless="${bars.isEmpty()}">
+        <tbody>
+          <tr th:each="row : ${bars.rows()}" th:title="${row.label()} + ': ' + ${row.count()}">
+            <td class="bar-label" th:text="${row.label()}"></td>
+            <td class="bar-cell"><span class="bar" th:attr="data-pct=${row.percentOf(bars.max())}"></span><span class="bar-value" th:text="${row.count()}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" th:if="${bars.isEmpty()}" th:text="${emptyText}">No data yet.</p>
+    </div>
+</body>
+</html>

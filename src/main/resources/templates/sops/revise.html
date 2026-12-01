@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('New revision', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="'New revision of ' + ${doc.docNo}">New revision</h1>
+    <div class="actions"><a class="btn" th:href="@{/sop-manage}">Back</a></div>
+  </div>
+  <div class="two-col">
+    <form class="card form" method="post" enctype="multipart/form-data" th:action="@{/sop-manage/{id}/revise(id=${doc.id})}">
+      <p th:text="${doc.title}">Title</p>
+      <div class="field-row">
+        <div class="field" th:classappend="${errors['revision']} ? 'has-error'">
+          <label for="revision" class="req">New revision</label>
+          <input type="text" id="revision" name="revision" required maxlength="20" th:value="${f['revision']}">
+          <p class="error" th:if="${errors['revision']}" th:text="${errors['revision']}"></p>
+        </div>
+        <div class="field" th:classappend="${errors['effectiveDate']} ? 'has-error'">
+          <label for="effectiveDate" class="req">Effective date</label>
+          <input type="date" id="effectiveDate" name="effectiveDate" required th:value="${f['effectiveDate']}">
+          <p class="error" th:if="${errors['effectiveDate']}" th:text="${errors['effectiveDate']}"></p>
+        </div>
+      </div>
+      <div class="field" th:classappend="${errors['changeNote']} ? 'has-error'">
+        <label for="changeNote" class="req">What changed</label>
+        <textarea id="changeNote" name="changeNote" rows="3" required th:text="${f['changeNote']}"></textarea>
+        <p class="error" th:if="${errors['changeNote']}" th:text="${errors['changeNote']}"></p>
+      </div>
+      <div class="field" th:classappend="${errors['file']} ? 'has-error'">
+        <label for="file" class="req">File</label>
+        <input type="file" id="file" name="file" required accept=".pdf,.docx,.doc">
+        <small class="help">PDF or Word (.docx, .doc), up to 25 MB. The current revision is kept as superseded.</small>
+        <p class="error" th:if="${errors['file']}" th:text="${errors['file']}"></p>
+      </div>
+      <div class="buttons">
+        <button type="submit" class="btn primary">Issue revision</button>
+        <a class="btn" th:href="@{/sop-manage}">Cancel</a>
+      </div>
+    </form>
+    <aside class="card">
+      <h2>Revision history</h2>
+      <table class="grid compact">
+        <thead><tr><th>Rev</th><th>Effective</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${doc.revisions}">
+            <td><a target="_blank" th:href="@{/sops/{id}/revisions/{r}/view(id=${doc.id}, r=${r.id})}" th:text="${r.revision}">1</a></td>
+            <td class="nowrap" th:text="${r.effectiveDate}"></td>
+            <td th:text="${r.changeNote}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </aside>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,35 @@
+@name ISO/IEC 17025:2017
+@title Testing and calibration laboratories
+@industries Testing, calibration and medical laboratories
+== 4.1 | Impartiality
+- Are risks to impartiality identified and managed, and do staff declare conflicts of interest? | Impartiality risk register; declarations
+== 4.2 | Confidentiality
+- Are confidentiality commitments in place and customer information protected? | Confidentiality agreements
+== 6.2 | Personnel
+- Are staff authorised for the activities they perform and their competence monitored? | Authorisation records; competence monitoring
+== 6.3 | Facilities and environmental conditions
+- Are environmental conditions that affect results monitored and recorded? | Environmental logs
+== 6.4 | Equipment
+- Is equipment calibrated, checked between calibrations and uniquely identified? | Equipment register; intermediate checks
+== 6.5 | Metrological traceability
+- Are results traceable to SI units through calibrated references? | Calibration certificates; traceability chain
+== 6.6 | Externally provided products and services
+- Are suppliers that affect laboratory activities evaluated and monitored? | Supplier evaluations
+== 7.1 | Review of requests, tenders and contracts
+- Are methods, decision rules and deviations agreed with the customer before work starts? | Contract review records
+== 7.2 | Selection, verification and validation of methods
+- Are methods verified before use, and in-house methods validated? | Verification and validation reports
+== 7.4 | Handling of test or calibration items
+- Are items identified, protected and their condition recorded on receipt? | Receipt logs
+== 7.6 | Evaluation of measurement uncertainty
+- Are uncertainty budgets available and reviewed? | Uncertainty budgets
+== 7.7 | Ensuring the validity of results
+- Is participation in proficiency testing or interlaboratory comparisons planned and evaluated? | PT plan and results
+== 7.8 | Reporting of results
+- Do reports contain all required information and are they checked before issue? | Report samples
+== 7.9 | Complaints
+- Are complaints investigated by people not involved and the outcome communicated? | Complaint records
+== 7.10 | Nonconforming work
+- Is nonconforming work identified, its impact evaluated and customers informed when needed? | Nonconforming work records
+== 8.8 | Internal audits
+- Are internal audits covering all laboratory activities carried out as planned? | Audit reports

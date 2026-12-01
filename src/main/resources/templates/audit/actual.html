@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Audit Result', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="'Audit result, plan ' + ${item.id}">Audit result</h1>
+    <div class="actions"><a class="btn" th:href="@{/audit-plans}">Back to plans</a></div>
+  </div>
+  <dl class="card summary">
+    <dt>Audit cycle</dt><dd th:text="${item.cycle.code}"></dd>
+    <dt>Department</dt><dd th:text="${item.department.name}"></dd>
+    <dt>Standard</dt><dd th:text="${item.standard.name}"></dd>
+    <dt>Planned</dt><dd th:text="${item.plannedDate} + ' by ' + ${item.auditor.fullName}"></dd>
+    <dt>Plan status</dt><dd th:text="${item.executeStatus.label}"></dd>
+  </dl>
+  <form class="card form" method="post" th:object="${actual}" th:action="@{/audit-plans/{id}/actual(id=${item.id})}">
+    <div class="field" th:classappend="${#fields.hasErrors('auditDate')} ? 'has-error'">
+      <label for="auditDate" class="req">Actual audit date</label>
+      <input type="date" th:field="*{auditDate}" required>
+      <p class="error" th:if="${#fields.hasErrors('auditDate')}" th:errors="*{auditDate}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('auditorId')} ? 'has-error'">
+      <label for="auditorId" class="req">Auditor</label>
+      <select th:field="*{auditorId}" required>
+        <option value="">— choose —</option>
+        <option th:each="e : ${auditors}" th:value="${e.id}" th:text="${e}">Employee</option>
+      </select>
+      <p class="error" th:if="${#fields.hasErrors('auditorId')}" th:errors="*{auditorId}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('status')} ? 'has-error'">
+      <label for="status" class="req">Audit status</label>
+      <select th:field="*{status}" required>
+        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}">Status</option>
+      </select>
+      <small class="help">Completed or Cancelled closes the plan.</small>
+    </div>
+    <div class="field">
+      <label for="comments">Comments</label>
+      <textarea th:field="*{comments}" rows="4"></textarea>
+    </div>
+    <div class="buttons">
+      <button type="submit" class="btn primary">Save result</button>
+      <a class="btn" th:href="@{/audit-plans}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

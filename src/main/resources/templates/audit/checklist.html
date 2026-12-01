@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Audit Checklist', ~{::section})}">
+<body>
+<section>
+  <div class="page-head"><h1>Audit checklist</h1></div>
+
+  <div class="card" th:if="${notLinked}">
+    <p>Your account isn't linked to an employee, so no audits can be assigned to you. An administrator can link it under User Accounts.</p>
+  </div>
+
+  <th:block th:unless="${notLinked}">
+    <form class="card form inline-form" method="get" th:action="@{/checklist}">
+      <div class="field">
+        <label for="cycle">Audit cycle</label>
+        <select id="cycle" name="cycle" data-autosubmit>
+          <option value="">— choose —</option>
+          <option th:each="c : ${cycles}" th:value="${c.id}" th:text="${c.code}" th:selected="${cycle != null and cycle.id == c.id}">Cycle</option>
+        </select>
+      </div>
+      <div class="field" th:if="${departments != null}">
+        <label for="department">Department assigned to you</label>
+        <select id="department" name="department" data-autosubmit>
+          <option value="">— choose —</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${department != null and department.id == d.id}">Dept</option>
+        </select>
+      </div>
+      <noscript><button type="submit" class="btn">Show</button></noscript>
+    </form>
+    <p class="muted" th:if="${#lists.isEmpty(cycles)}">You have no open audits. Audits appear here once they're planned with you as auditor.</p>
+
+    <th:block th:if="${department != null}">
+      <div class="card">
+        <div class="card-head">
+          <h2 th:text="'Requirements still to assess (' + ${#lists.size(openRequirements)} + ')'">Open</h2>
+          <input type="search" class="filter" data-filter="open" placeholder="Filter…" aria-label="Filter requirements">
+        </div>
+        <div class="table-wrap">
+        <table class="grid" id="open">
+          <thead><tr><th>Standard</th><th>Clause</th><th>Subheader</th><th>Requirement</th><th>Potential evidence</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="r : ${openRequirements}">
+              <td th:text="${r.clause.standard.name}"></td>
+              <td th:text="${r.clause.clauseNo}"></td>
+              <td th:text="${r.subheader}"></td>
+              <td class="wrap" th:text="${r.requirementText}"></td>
+              <td class="wrap" th:text="${r.objectiveEvidence}"></td>
+              <td class="row-actions"><a th:href="@{/checklist/record/{id}(id=${r.id}, cycle=${cycle.id})}">Record finding</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(openRequirements)}" class="empty-row"><td colspan="6">All requirements for this department have a finding.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 th:text="'Findings recorded (' + ${#lists.size(entries)} + ')'">Recorded</h2>
+          <a class="btn" th:href="@{/checklist/export(cycle=${cycle.id}, department=${department.id})}">Export to Excel</a>
+        </div>
+        <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>Clause</th><th>Requirement</th><th>Finding</th><th>Evidence</th><th>Auditee</th><th>Auditor</th><th></th></tr></thead>
+          <tbody>
+            <tr th:each="e : ${entries}">
+              <td th:text="${e.requirement.clause}"></td>
+              <td class="wrap" th:text="${e.requirement.requirementText}"></td>
+              <td><span class="tag" th:classappend="${e.findingCategory.findingType.name() == 'COMPLIANCE'} ? 'green' : 'red'" th:text="${e.findingCategory.description}"></span>
+                <a th:if="${carByEntry[e.id] != null}" class="nc-link" th:href="@{/car/{id}(id=${carByEntry[e.id].id})}" th:text="${carByEntry[e.id].carNo}">NC</a></td>
+              <td class="wrap" th:text="${e.objectiveEvidence}"></td>
+              <td th:text="${e.auditee.fullName}"></td>
+              <td th:text="${e.auditor.fullName}"></td>
+              <td class="row-actions"><a th:href="@{/checklist/entries/{id}(id=${e.id})}">Edit</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(entries)}" class="empty-row"><td colspan="7">No findings recorded yet.</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <form class="card complete" method="post" th:action="@{/checklist/complete}"
+            data-confirm="Mark this audit as complete? You won't be able to add or change findings afterwards.">
+        <input type="hidden" name="cycle" th:value="${cycle.id}">
+        <input type="hidden" name="department" th:value="${department.id}">
+        <p th:if="${!#lists.isEmpty(openRequirements)}" class="muted" th:text="${#lists.size(openRequirements)} + ' requirement(s) have no finding yet.'"></p>
+        <p class="muted">Completing the audit issues any draft NCs to the auditees.</p>
+        <button type="submit" class="btn primary">Mark audit complete</button>
+      </form>
+    </th:block>
+  </th:block>
+</section>
+</body>
+</html>

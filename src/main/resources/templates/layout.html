@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(pageTitle, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${pageTitle} + ' · ' + (${organisationName} ?: 'IAMS')">IAMS</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" th:href="@{/}"><strong>IAMS</strong><span th:text="${organisationName} ?: 'Internal Audit Management System'">Internal Audit Management System</span></a>
+  <div class="user" th:if="${displayName}">
+    <span class="who" th:text="${displayName}">Name</span>
+    <a th:href="@{/account/password}">Change password</a>
+    <form th:action="@{/logout}" method="post" class="inline"><button type="submit" class="link">Sign out</button></form>
+  </div>
+</header>
+<div class="shell" th:classappend="${displayName} == null ? 'no-nav'">
+  <nav class="sidebar" th:if="${displayName}">
+    <a th:href="@{/}" th:classappend="${currentPath == '/'} ? 'active'">Dashboard</a>
+    <a th:href="@{/car}" th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/car')} ? 'active'">My NC actions
+      <span class="badge" th:if="${myActionCount != null and myActionCount > 0}" th:text="${myActionCount}">0</span></a>
+    <a th:href="@{/sops}" th:classappend="${currentPath != null and #strings.startsWith(currentPath, '/sops')} ? 'active'">SOPs &amp; documents</a>
+    <section th:each="entry : ${nav}">
+      <h4 th:text="${entry.key.label}">Group</h4>
+      <a th:each="p : ${entry.value}" th:href="@{${p.path}}" th:text="${p.label}"
+         th:classappend="${currentPath != null and #strings.startsWith(currentPath, p.path)} ? 'active'">Item</a>
+    </section>
+  </nav>
+  <main class="content">
+    <div class="flash ok" th:if="${message}" th:text="${message}" role="status">Saved.</div>
+    <div class="flash err" th:if="${error}" th:text="${error}" role="alert">Error.</div>
+    <th:block th:replace="${content}"/>
+  </main>
+</div>
+</body>
+</html>

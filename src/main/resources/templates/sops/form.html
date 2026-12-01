@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('SOP management', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${doc == null} ? 'Upload document' : 'Edit ' + ${doc.docNo}">Upload</h1>
+    <div class="actions"><a class="btn" th:href="@{/sop-manage}">Back</a></div>
+  </div>
+  <form class="card form" method="post" enctype="multipart/form-data"
+        th:action="${doc == null} ? @{/sop-manage/new} : @{/sop-manage/{id}(id=${doc.id})}">
+    <div class="field-row">
+      <div class="field" th:classappend="${errors['docNo']} ? 'has-error'">
+        <label for="docNo" class="req">Document number</label>
+        <input type="text" id="docNo" name="docNo" required maxlength="40" th:value="${f['docNo']}" placeholder="e.g. SOP-QA-001">
+        <p class="error" th:if="${errors['docNo']}" th:text="${errors['docNo']}"></p>
+      </div>
+      <div class="field" th:classappend="${errors['type']} ? 'has-error'">
+        <label for="type" class="req">Type</label>
+        <select id="type" name="type" required>
+          <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}" th:selected="${f['type'] == t.name()}">Type</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" th:classappend="${errors['title']} ? 'has-error'">
+      <label for="title" class="req">Title</label>
+      <input type="text" id="title" name="title" required maxlength="200" th:value="${f['title']}">
+      <p class="error" th:if="${errors['title']}" th:text="${errors['title']}"></p>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="departmentId">Department</label>
+        <select id="departmentId" name="departmentId">
+          <option value="">Organisation-wide</option>
+          <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${f['departmentId'] == '' + d.id}">Dept</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ownerId">Owner</label>
+        <select id="ownerId" name="ownerId">
+          <option value="">— none —</option>
+          <option th:each="e : ${owners}" th:value="${e.id}" th:text="${e.fullName}" th:selected="${f['ownerId'] == '' + e.id}">Owner</option>
+        </select>
+      </div>
+      <div class="field" th:classappend="${errors['reviewDate']} ? 'has-error'">
+        <label for="reviewDate">Next review</label>
+        <input type="date" id="reviewDate" name="reviewDate" th:value="${f['reviewDate']}">
+        <p class="error" th:if="${errors['reviewDate']}" th:text="${errors['reviewDate']}"></p>
+      </div>
+    </div>
+    <div class="field" th:classappend="${errors['summary']} ? 'has-error'">
+      <label for="summary">Purpose / summary</label>
+      <textarea id="summary" name="summary" rows="2" th:text="${f['summary']}"></textarea>
+      <small class="help">Shown above the document in the viewer.</small>
+      <p class="error" th:if="${errors['summary']}" th:text="${errors['summary']}"></p>
+    </div>
+
+    <fieldset th:if="${doc == null}">
+      <legend>First revision</legend>
+      <div class="field-row">
+        <div class="field" th:classappend="${errors['revision']} ? 'has-error'">
+          <label for="revision" class="req">Revision</label>
+          <input type="text" id="revision" name="revision" required maxlength="20" th:value="${f['revision']}">
+          <p class="error" th:if="${errors['revision']}" th:text="${errors['revision']}"></p>
+        </div>
+        <div class="field" th:classappend="${errors['effectiveDate']} ? 'has-error'">
+          <label for="effectiveDate" class="req">Effective date</label>
+          <input type="date" id="effectiveDate" name="effectiveDate" required th:value="${f['effectiveDate']}">
+          <p class="error" th:if="${errors['effectiveDate']}" th:text="${errors['effectiveDate']}"></p>
+        </div>
+      </div>
+      <div class="field" th:classappend="${errors['file']} ? 'has-error'">
+        <label for="file" class="req">File</label>
+        <input type="file" id="file" name="file" required accept=".pdf,.docx,.doc">
+        <small class="help">PDF or Word (.docx, .doc), up to 25 MB.</small>
+        <p class="error" th:if="${errors['file']}" th:text="${errors['file']}"></p>
+      </div>
+      <input type="hidden" name="changeNote" value="First issue">
+    </fieldset>
+    <p class="muted" th:if="${doc != null}">To replace the file, use <a th:href="@{/sop-manage/{id}/revise(id=${doc.id})}">New revision</a>; earlier revisions are kept.</p>
+
+    <div class="buttons">
+      <button type="submit" class="btn primary" th:text="${doc == null} ? 'Upload' : 'Save'">Save</button>
+      <a class="btn" th:href="@{/sop-manage}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,33 @@
+@name IATF 16949:2016
+@title Automotive quality management systems (requirements in addition to ISO 9001)
+@industries Automotive suppliers
+== 4.4.1.2 | Product safety
+- Is there a documented process for product-safety related products and processes? | Product safety procedure; special approvals
+== 5.1.1.1 | Corporate responsibility
+- Are corporate responsibility policies, including anti-bribery and an escalation policy, in place? | Code of conduct; whistleblowing process
+== 6.1.2.3 | Contingency plans
+- Are contingency plans in place for key equipment, supply interruptions and IT failures, and tested? | Contingency plans; test records
+== 7.1.5.1.1 | Measurement systems analysis
+- Are measurement system studies done for the gauges named in control plans? | MSA studies
+== 7.2.3 | Internal auditor competency
+- Do internal auditors meet defined competency requirements, including core tools? | Auditor qualification records
+== 8.3.3.3 | Special characteristics
+- Are special characteristics identified and carried into control plans and work instructions? | Control plans; drawings; PFMEA
+== 8.4.2.4 | Supplier monitoring
+- Is supplier performance monitored for quality, delivery and customer disruptions? | Supplier scorecards
+== 8.5.1.1 | Control plan
+- Are control plans in place and updated when processes or products change? | Control plans; revision history
+== 8.5.1.5 | Total productive maintenance
+- Is there a total productive maintenance system with maintenance objectives? | Maintenance plans; OEE data
+== 8.5.6.1.1 | Temporary change of process controls
+- Are alternative process controls approved and their use recorded? | Approved list; daily verification records
+== 8.7.1.4 | Control of reworked product
+- Is rework assessed for risk and approved, with records? | Rework instructions; records
+== 9.1.1.1 | Monitoring and measurement of manufacturing processes
+- Are process studies done and capability maintained for special characteristics? | SPC charts; capability studies
+== 9.2.2.3 | Manufacturing process audit
+- Are all manufacturing processes audited over a three-year cycle, including all shifts? | Process audit schedule; reports
+== 10.2.3 | Problem solving
+- Is a structured problem-solving method used (e.g. 8D), including lessons learned? | 8D reports
+== 10.2.4 | Error-proofing
+- Are error-proofing devices identified and tested regularly? | Error-proofing verification records

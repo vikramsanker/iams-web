@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Post-audit Follow-up', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="'Follow-up: ' + ${department.name} + ', ' + ${cycle.code}">Follow-up</h1>
+    <div class="actions"><a class="btn" th:href="@{/audit-plans/post-audit}">Back</a></div>
+  </div>
+  <form class="card form" method="post" th:object="${status}"
+        th:action="@{/audit-plans/post-audit/{c}/{d}(c=${cycle.id}, d=${department.id})}">
+    <div class="field" th:classappend="${#fields.hasErrors('circulatedDate')} ? 'has-error'">
+      <label for="circulatedDate">Report circulated</label>
+      <input type="date" th:field="*{circulatedDate}">
+      <p class="error" th:if="${#fields.hasErrors('circulatedDate')}" th:errors="*{circulatedDate}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('receivedDate')} ? 'has-error'">
+      <label for="receivedDate">Response received</label>
+      <input type="date" th:field="*{receivedDate}">
+      <p class="error" th:if="${#fields.hasErrors('receivedDate')}" th:errors="*{receivedDate}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('verifiedDate')} ? 'has-error'">
+      <label for="verifiedDate">Corrective actions verified</label>
+      <input type="date" th:field="*{verifiedDate}">
+      <p class="error" th:if="${#fields.hasErrors('verifiedDate')}" th:errors="*{verifiedDate}"></p>
+    </div>
+    <div class="field">
+      <label for="effectiveness">Effectiveness</label>
+      <textarea th:field="*{effectiveness}" rows="4"></textarea>
+    </div>
+    <div class="field">
+      <label for="closeStatus" class="req">Closure</label>
+      <select th:field="*{closeStatus}">
+        <option th:each="s : ${closeStatuses}" th:value="${s.name()}" th:text="${s.label}">Status</option>
+      </select>
+    </div>
+    <div class="buttons">
+      <button type="submit" class="btn primary">Save</button>
+      <a class="btn" th:href="@{/audit-plans/post-audit}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

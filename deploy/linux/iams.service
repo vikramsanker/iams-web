@@ -1,0 +1,30 @@
+# systemd service for IAMS on Linux.
+#   sudo useradd --system --home /opt/iams --shell /usr/sbin/nologin iams
+#   sudo mkdir -p /opt/iams/config && sudo cp iams-web-1.0.0.jar /opt/iams/iams.jar
+#   sudo cp config/application.properties.example /opt/iams/config/application.properties   (then edit it)
+#   sudo chown -R iams:iams /opt/iams && sudo chmod 600 /opt/iams/config/application.properties
+#   sudo cp iams.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#   sudo systemctl enable --now iams        Logs: journalctl -u iams -f
+
+[Unit]
+Description=IAMS - Internal Audit Management System
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=iams
+Group=iams
+WorkingDirectory=/opt/iams
+ExecStart=/usr/bin/java -Xms256m -Xmx1g -jar /opt/iams/iams.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/iams
+
+[Install]
+WantedBy=multi-user.target

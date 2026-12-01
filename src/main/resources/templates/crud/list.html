@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${title}, ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${title}">Title</h1>
+    <div class="actions">
+      <a class="btn" th:if="${basePath == '/audit-plans'}" th:href="@{/audit-plans/post-audit}">Post-audit follow-up</a>
+      <a class="btn" th:if="${basePath == '/standards'}" th:href="@{/standards/library}">Import from checklist library</a>
+      <a class="btn" th:href="@{${basePath + '/export'}}">Export to Excel</a>
+      <a class="btn primary" th:href="@{${basePath + '/new'}}" th:text="'New ' + ${#strings.toLowerCase(singular)}">New</a>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="search" class="filter" data-filter="rows" placeholder="Filter this list…" aria-label="Filter">
+    <span class="count"><span data-count-for="rows" th:text="${#lists.size(rows)}">0</span> records</span>
+  </div>
+  <div class="table-wrap">
+  <table class="grid" id="rows">
+    <thead>
+      <tr><th th:each="c : ${columns}" th:text="${c.header()}">Header</th><th class="row-actions"></th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="row : ${rows}">
+        <td th:each="c : ${columns}" th:text="${c.display(row)}">value</td>
+        <td class="row-actions">
+          <a th:href="@{${basePath + '/' + row.id}}">Edit</a>
+          <a th:each="a : ${rowActions}" th:href="@{${basePath + '/' + row.id + '/' + a.suffix()}}" th:text="${a.label()}">Action</a>
+          <form th:action="@{${basePath + '/' + row.id + '/delete'}}" method="post" class="inline" data-confirm="Delete this record? This can't be undone.">
+            <button type="submit" class="link danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(rows)}" class="empty-row">
+        <td th:colspan="${#lists.size(columns) + 1}">Nothing here yet.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

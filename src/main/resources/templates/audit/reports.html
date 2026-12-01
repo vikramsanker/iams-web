@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Reports', ~{::section})}">
+<body>
+<section>
+  <div class="page-head"><h1>Reports</h1></div>
+
+  <form class="card form inline-form" method="get" th:action="@{/reports}">
+    <div class="field">
+      <label for="cycle">Audit cycle</label>
+      <select id="cycle" name="cycle" data-autosubmit>
+        <option value="">— choose —</option>
+        <option th:each="c : ${cycles}" th:value="${c.id}" th:text="${c.code}" th:selected="${cycle != null and cycle.id == c.id}">Cycle</option>
+      </select>
+    </div>
+    <div class="field" th:if="${departments != null}">
+      <label for="department">Department</label>
+      <select id="department" name="department" data-autosubmit>
+        <option value="">— all departments —</option>
+        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${department != null and department.id == d.id}">Dept</option>
+      </select>
+    </div>
+    <noscript><button type="submit" class="btn">Show</button></noscript>
+  </form>
+
+  <div class="card" th:if="${cycle != null}">
+    <div class="card-head">
+      <h2 th:text="'Audit status, ' + ${cycle.code}">Status</h2>
+      <a class="btn" th:href="@{/reports/status/export(cycle=${cycle.id})}">Export to Excel</a>
+    </div>
+    <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th>Plan</th><th>Department</th><th>Standard</th><th>Planned</th><th>Planned auditor</th><th>Plan status</th>
+        <th>Actual</th><th>Audit status</th><th>Circulated</th><th>Received</th><th>Verified</th><th>Closure</th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${status}">
+          <td th:text="${s.planId()}"></td><td th:text="${s.department()}"></td><td th:text="${s.standard()}"></td>
+          <td th:text="${s.plannedDate()}"></td><td th:text="${s.plannedAuditor()}"></td><td th:text="${s.plannedStatus()}"></td>
+          <td th:text="${s.actualDate()}"></td><td th:text="${s.actualStatus()}"></td><td th:text="${s.circulated()}"></td>
+          <td th:text="${s.received()}"></td><td th:text="${s.verified()}"></td><td th:text="${s.closure()}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(status)}" class="empty-row"><td colspan="12">No audits are planned in this cycle.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="card chart" th:if="${deptCycleFindings != null}" th:insert="~{fragments/charts :: bars(${deptCycleFindings})}"></div>
+    <div class="card chart" th:if="${deptFindings != null}" th:insert="~{fragments/charts :: bars(${deptFindings})}"></div>
+    <div class="card chart" th:if="${cycleFindings != null}" th:insert="~{fragments/charts :: bars(${cycleFindings})}"></div>
+    <div class="card chart" th:insert="~{fragments/charts :: bars(${overall})}"></div>
+    <div class="card chart" th:insert="~{fragments/charts :: bars(${auditorUsage})}"></div>
+
+    <div class="card chart">
+      <h3>Compliance rate by audit cycle</h3>
+      <table class="grid compact" th:unless="${#lists.isEmpty(complianceRates)}">
+        <thead><tr><th>Cycle</th><th>Compliant</th><th>Non-compliant</th><th>Rate</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${complianceRates}">
+            <td th:text="${r.cycle()}"></td><td th:text="${r.compliant()}"></td><td th:text="${r.nonCompliant()}"></td>
+            <td class="bar-cell"><span class="bar good" th:attr="data-pct=${r.compliantPercent()}"></span><span th:text="${r.compliantPercent()} + '%'"></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" th:if="${#lists.isEmpty(complianceRates)}">No findings recorded yet.</p>
+    </div>
+  </div>
+
+</section>
+</body>
+</html>

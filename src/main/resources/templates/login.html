@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Sign in', ~{::section})}">
+<body>
+<section class="login">
+  <form class="card form narrow" th:action="@{/login}" method="post">
+    <h1>Sign in</h1>
+    <p class="muted" th:text="${organisationName} ? ${organisationName} + ' · Internal Audit Management System' : 'Internal Audit Management System'">IAMS</p>
+    <div class="flash err" th:if="${param.error}">Wrong username or password, or the account is locked or disabled.</div>
+    <div class="flash ok" th:if="${param.logout}">You have been signed out.</div>
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <div class="buttons"><button type="submit" class="btn primary">Sign in</button></div>
+  </form>
+</section>
+</body>
+</html>

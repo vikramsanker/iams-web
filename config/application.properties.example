@@ -1,0 +1,91 @@
+# =====================================================================================================
+#  IAMS settings
+#
+#  1. Copy this file to   config/application.properties   in the folder you start IAMS from
+#     (the folder that holds iams-web-1.0.0.jar). IAMS reads it automatically at start-up.
+#  2. Uncomment ONE database section below and fill in your values.
+#  3. Keep the copy private: it contains a password. Restrict the file to the account that runs IAMS.
+#
+#  Most settings can instead be given as an environment variable (shown in brackets), which is
+#  preferred when you keep passwords in a secret store. A line set (uncommented) here wins over its
+#  environment variable, so leave a line commented out if you set it in the environment.
+#  Full guide: CONFIGURATION.md
+# =====================================================================================================
+
+# ---- Your organisation -------------------------------------------------------------------------------
+# Shown in the header, browser tab and sign-in page.                                  [IAMS_ORG_NAME]
+iams.organisation.name=Your Company Pte Ltd
+# Time zone used to show times such as last sign-in.                                  [IAMS_TIMEZONE]
+iams.timezone=Asia/Singapore
+
+# ---- First administrator (used only when the database has no users yet) ------------------------------
+#                                                                                [IAMS_ADMIN_USERNAME]
+#iams.admin.username=admin
+# Temporary password; you must change it at first sign-in. Leave empty to have a one-time
+# password generated and written to the log instead.                             [IAMS_ADMIN_PASSWORD]
+#iams.admin.initial-password=
+
+# =====================================================================================================
+#  DATABASE: uncomment ONE section.
+#  The database must exist and be empty; IAMS creates its tables on first start.
+#  Use a login that has rights on this database only, never an administrator account such as 'sa'.
+# =====================================================================================================
+
+# ---- A) Microsoft SQL Server (on-premises or in a VM) ------------------------------------- [IAMS_DB_*]
+#spring.datasource.url=jdbc:sqlserver://dbserver.yourcompany.local:1433;databaseName=IAMS;encrypt=true;trustServerCertificate=false
+#spring.datasource.username=iams_app
+#spring.datasource.password=CHANGE-ME
+# Self-signed certificate on an internal server? Either install the server's certificate in Java's
+# trust store (recommended) or, on a trusted internal network only, use trustServerCertificate=true.
+
+# ---- B) Azure SQL Database ---------------------------------------------------------------------------
+#spring.datasource.url=jdbc:sqlserver://yourserver.database.windows.net:1433;database=IAMS;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30
+#spring.datasource.username=iams_app
+#spring.datasource.password=CHANGE-ME
+
+# ---- C) Amazon RDS for SQL Server --------------------------------------------------------------------
+#spring.datasource.url=jdbc:sqlserver://yourdb.abc123xyz.ap-southeast-1.rds.amazonaws.com:1433;databaseName=IAMS;encrypt=true;trustServerCertificate=false
+#spring.datasource.username=iams_app
+#spring.datasource.password=CHANGE-ME
+
+# ---- D) PostgreSQL 13+ (self-hosted, Azure Database for PostgreSQL, Amazon RDS/Aurora, Google Cloud SQL)
+#spring.datasource.url=jdbc:postgresql://dbserver.yourcompany.local:5432/iams?sslmode=require
+#spring.datasource.username=iams_app
+#spring.datasource.password=CHANGE-ME
+
+# ---- E) MySQL 8.0+ (self-hosted, Azure Database for MySQL, Amazon RDS/Aurora MySQL, Google Cloud SQL)
+#spring.datasource.url=jdbc:mysql://dbserver.yourcompany.local:3306/iams?sslMode=REQUIRED
+#spring.datasource.username=iams_app
+#spring.datasource.password=CHANGE-ME
+
+# ---- F) Built-in H2 file database (trying out / single computer only) --------------------------------
+#spring.datasource.url=jdbc:h2:file:./data/iams
+#spring.datasource.username=iams
+#spring.datasource.password=
+
+# Connection pool size (default 10). Raise for many simultaneous users.
+#spring.datasource.hikari.maximum-pool-size=10
+
+# ---- Web server ----------------------------------------------------------------------------------------
+# Port IAMS listens on.                                                                       [PORT]
+#server.port=8080
+# Uncomment and set to true when users reach IAMS over HTTPS (they should).                      [IAMS_SECURE_COOKIE]
+#server.servlet.session.cookie.secure=false
+# Uncomment and set to native when behind nginx, IIS, a load balancer or other HTTPS proxy.     [IAMS_FORWARD_HEADERS]
+#server.forward-headers-strategy=none
+# Signed-in sessions expire after this long without activity.
+#server.servlet.session.timeout=30m
+
+# ---- Security -------------------------------------------------------------------------------------------
+# Lock an account for lock-minutes after this many wrong passwords in a row.
+#iams.security.max-failed-logins=5
+#iams.security.lock-minutes=15
+
+# ---- Uploads -------------------------------------------------------------------------------------------
+# Largest single file (SOPs up to 25MB; NC evidence is separately limited to 10MB) and largest upload.
+#spring.servlet.multipart.max-file-size=25MB
+#spring.servlet.multipart.max-request-size=50MB
+
+# ---- Logging -------------------------------------------------------------------------------------------
+# Write the log to a file as well as the console.
+#logging.file.name=logs/iams.log

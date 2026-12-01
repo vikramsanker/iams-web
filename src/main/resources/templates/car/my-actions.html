@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('My NC actions', ~{::section})}">
+<body>
+<section>
+  <div class="page-head"><h1>My NC actions</h1></div>
+
+  <div class="card" th:unless="${linked}">
+    <p>Your account isn't linked to an employee, so no nonconformities can be assigned to you.</p>
+  </div>
+
+  <th:block th:if="${linked}">
+    <div class="card">
+      <h2 th:text="'Waiting for you (' + ${#lists.size(waiting)} + ')'">Waiting</h2>
+      <div class="table-wrap">
+      <table class="grid">
+        <thead><tr><th>NC</th><th>Department</th><th>Grade</th><th>What to do</th><th>Due</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${waiting}">
+            <td><a th:href="@{/car/{id}(id=${c.id})}" th:text="${c.carNo}">NC</a></td>
+            <td th:text="${c.department.name}"></td>
+            <td th:text="${c.findingCategory.description}"></td>
+            <td th:switch="${c.status.name()}">
+              <span th:case="'RAISED'">Submit root cause and corrective action</span>
+              <span th:case="'ACTION_IN_PROGRESS'">Carry out actions and upload closure evidence</span>
+              <span th:case="'RESPONSE_SUBMITTED'">Review the auditee's response</span>
+              <span th:case="'EVIDENCE_SUBMITTED'">Verify the closure evidence</span>
+            </td>
+            <td>
+              <span th:text="${c.currentDue}"></span>
+              <span class="tag red" th:if="${c.overdue}">Overdue</span>
+            </td>
+            <td class="row-actions"><a class="btn small primary" th:href="@{/car/{id}(id=${c.id})}">Open</a></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(waiting)}" class="empty-row"><td colspan="6">Nothing is waiting for you.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>All NCs you're involved in</h2>
+        <input type="search" class="filter" data-filter="involved" placeholder="Filter…" aria-label="Filter">
+      </div>
+      <div class="table-wrap">
+      <table class="grid" id="involved">
+        <thead><tr><th>NC</th><th>Audit cycle</th><th>Department</th><th>Your role</th><th>Status</th><th>Updated</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${involved}">
+            <td><a th:href="@{/car/{id}(id=${c.id})}" th:text="${c.carNo}">NC</a></td>
+            <td th:text="${c.cycle.code}"></td>
+            <td th:text="${c.department.name}"></td>
+            <td th:text="${c.auditor.id == myEmployeeId} ? 'Auditor' : 'Auditee'"></td>
+            <td><span class="tag" th:classappend="${c.status.tone}" th:text="${c.status.label}"></span>
+                <span class="tag red" th:if="${c.overdue}">Overdue</span></td>
+            <td th:text="${@fmt.dateTime(c.updatedAt)}"></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(involved)}" class="empty-row"><td colspan="6">No nonconformities yet.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </th:block>
+</section>
+</body>
+</html>

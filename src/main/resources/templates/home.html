@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Dashboard', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${displayName} ? 'Welcome, ' + ${displayName} : 'Dashboard'">Dashboard</h1>
+    <span class="muted" th:text="${#temporals.format(today, 'EEEE, d MMMM yyyy')}">date</span>
+  </div>
+
+  <!-- Headline figures -->
+  <div class="tiles" th:if="${org != null}">
+    <a class="tile" th:href="${canSeeRegister} ? @{/corrective-actions(view='open')} : null">
+      <span class="tile-label">Open NCs</span>
+      <span class="tile-value" th:text="${org.openNcs()}">0</span>
+      <span class="tile-note" th:text="${org.awaitingResponse()} + ' awaiting auditee · ' + ${org.awaitingAuditor()} + ' awaiting auditor'">note</span>
+    </a>
+    <a class="tile" th:classappend="${org.overdueNcs() > 0} ? 'alert'" th:href="${canSeeRegister} ? @{/corrective-actions(view='overdue')} : null">
+      <span class="tile-label">Overdue NCs</span>
+      <span class="tile-value" th:text="${org.overdueNcs()}">0</span>
+      <span class="tile-note" th:text="${org.overdueNcs() > 0} ? '⚠ Past response or target date' : 'Nothing overdue'">note</span>
+    </a>
+    <a class="tile" th:href="${canSeeRegister} ? @{/corrective-actions(view='closed')} : null">
+      <span class="tile-label" th:text="'Closed in ' + ${today.year}">Closed</span>
+      <span class="tile-value" th:text="${org.closedThisYear()}">0</span>
+      <span class="tile-note" th:text="${org.avgDaysToClose() != null} ? 'Average ' + ${org.avgDaysToClose()} + ' days to close' : 'None closed yet'">note</span>
+    </a>
+    <div class="tile" th:if="${org.cycle() != null}">
+      <span class="tile-label" th:text="'Audit cycle ' + ${org.cycle().code()}">Cycle</span>
+      <span class="tile-value" th:text="${org.cycle().percent()} + '%'">0%</span>
+      <span class="progress"><span class="bar good" th:attr="data-pct=${org.cycle().percent()}" data-full></span></span>
+      <span class="tile-note" th:text="${org.cycle().done()} + ' of ' + ${org.cycle().total()} + ' audits done'">note</span>
+    </div>
+    <div class="tile" th:if="${org.cycle() != null}">
+      <span class="tile-label">Compliance rate</span>
+      <span class="tile-value" th:text="${org.cycle().compliancePercent() != null} ? ${org.cycle().compliancePercent()} + '%' : '—'">0%</span>
+      <span class="tile-note" th:text="'Findings in ' + ${org.cycle().code()} + ' so far'">note</span>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <!-- Personal work -->
+    <div class="card" th:if="${linkedToEmployee}">
+      <div class="card-head">
+        <h2>Waiting for you</h2>
+        <a th:href="@{/car}">All my NC actions</a>
+      </div>
+      <table class="grid compact" th:unless="${#lists.isEmpty(myTasks)}">
+        <tbody>
+          <tr th:each="c : ${myTasks}">
+            <td><a th:href="@{/car/{id}(id=${c.id})}" th:text="${c.carNo}">NC</a></td>
+            <td th:switch="${c.status.name()}">
+              <span th:case="'RAISED'">Submit root cause and actions</span>
+              <span th:case="'ACTION_IN_PROGRESS'">Upload closure evidence</span>
+              <span th:case="'RESPONSE_SUBMITTED'">Review response</span>
+              <span th:case="'EVIDENCE_SUBMITTED'">Verify evidence</span>
+            </td>
+            <td th:text="${c.department.name}"></td>
+            <td class="nowrap"><span th:text="${c.currentDue}"></span> <span class="tag red" th:if="${c.overdue}">Overdue</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" th:if="${#lists.isEmpty(myTasks)}">✓ Nothing is waiting for you.</p>
+
+      <th:block th:unless="${#lists.isEmpty(myAudits)}">
+        <h3>Audits you're due to carry out</h3>
+        <table class="grid compact">
+          <tbody>
+            <tr th:each="p : ${myAudits}">
+              <td class="nowrap" th:text="${p.plannedDate}"></td>
+              <td th:text="${p.department.name}"></td>
+              <td th:text="${p.standard.name}"></td>
+              <td class="row-actions"><a th:href="@{/checklist(cycle=${p.cycle.id}, department=${p.department.id})}">Checklist</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </th:block>
+    </div>
+
+    <div class="card">
+      <h2>Audits today and in the next 14 days</h2>
+      <table class="grid compact" th:unless="${#lists.isEmpty(upcoming)}">
+        <thead><tr><th>Date</th><th>Department</th><th>Standard</th><th>Auditor</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${upcoming}" th:classappend="${p.plannedDate == today} ? 'today'">
+            <td class="nowrap"><span th:text="${p.plannedDate}"></span> <span class="tag blue" th:if="${p.plannedDate == today}">Today</span></td>
+            <td th:text="${p.department.name}"></td>
+            <td th:text="${p.standard.name}"></td>
+            <td th:text="${p.auditor.fullName}"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" th:if="${#lists.isEmpty(upcoming)}">No audits planned in the next two weeks.</p>
+    </div>
+  </div>
+
+  <!-- Organisation-wide charts -->
+  <div class="charts" th:if="${org != null}">
+    <div class="card chart">
+      <h3>NCs by stage</h3>
+      <div th:replace="~{fragments/charts :: hbars(${org.byStatus()}, 'No NCs raised yet.')}"></div>
+    </div>
+    <div class="card chart">
+      <h3>Open NCs by department</h3>
+      <div th:replace="~{fragments/charts :: hbars(${org.byDepartment()}, 'No open NCs.')}"></div>
+    </div>
+    <div class="card chart">
+      <h3>How long open NCs have been open</h3>
+      <div th:replace="~{fragments/charts :: hbars(${org.ageing()}, 'No open NCs.')}"></div>
+    </div>
+    <div class="card chart">
+      <h3>Compliance rate by audit cycle</h3>
+      <table class="grid compact bars" th:unless="${#lists.isEmpty(org.complianceTrend())}">
+        <tbody>
+          <tr th:each="r : ${org.complianceTrend()}" th:title="${r.compliant()} + ' compliant, ' + ${r.nonCompliant()} + ' non-compliant'">
+            <td class="bar-label" th:text="${r.cycle()}"></td>
+            <td class="bar-cell"><span class="bar good" th:attr="data-pct=${r.compliantPercent()}"></span><span class="bar-value" th:text="${r.compliantPercent()} + '%'"></span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" th:if="${#lists.isEmpty(org.complianceTrend())}">No findings recorded yet.</p>
+    </div>
+    <div class="card chart wide" th:unless="${#lists.isEmpty(org.overdueList())}">
+      <div class="card-head">
+        <h3>Overdue NCs</h3>
+        <a th:if="${canSeeRegister}" th:href="@{/corrective-actions(view='overdue')}">See all</a>
+      </div>
+      <table class="grid compact">
+        <thead><tr><th>NC</th><th>Department</th><th>Auditee</th><th>Stage</th><th>Was due</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${org.overdueList()}">
+            <td><a th:href="@{/car/{id}(id=${c.id})}" th:text="${c.carNo}">NC</a></td>
+            <td th:text="${c.department.name}"></td>
+            <td th:text="${c.auditee.fullName}"></td>
+            <td th:text="${c.status.label}"></td>
+            <td class="nowrap" th:text="${c.currentDue}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</body>
+</html>

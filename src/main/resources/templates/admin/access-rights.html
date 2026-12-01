@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Access Rights', ~{::section})}">
+<body>
+<section>
+  <div class="page-head"><h1>Access rights</h1></div>
+  <p class="muted">Choose which screens each role can open. The server checks these on every request, so a hidden menu item can't be reached by typing its address.</p>
+  <div class="table-wrap">
+  <table class="grid matrix">
+    <thead>
+      <tr><th>Role</th><th th:each="p : ${permissions}" th:text="${p.label}" class="rot">Perm</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="r : ${roles}">
+        <td th:text="${r.name}">Role</td>
+        <td th:each="p : ${permissions}" class="tick" th:text="${r.permissions.contains(p)} ? '✓' : ''"></td>
+        <td class="row-actions">
+          <a th:if="${r.name != adminRole}" th:href="@{/access-rights/{id}(id=${r.id})}">Change</a>
+          <span th:if="${r.name == adminRole}" class="muted">All, always</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('User Accounts', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>User accounts</h1>
+    <div class="actions"><a class="btn primary" th:href="@{/users/new}">New account</a></div>
+  </div>
+  <div class="toolbar">
+    <input type="search" class="filter" data-filter="rows" placeholder="Filter this list…" aria-label="Filter">
+    <span class="count"><span data-count-for="rows" th:text="${#lists.size(users)}">0</span> records</span>
+  </div>
+  <div class="table-wrap">
+  <table class="grid" id="rows">
+    <thead><tr><th>Username</th><th>Employee</th><th>Role</th><th>Status</th><th>Last sign-in</th><th class="row-actions"></th></tr></thead>
+    <tbody>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.username}"></td>
+        <td th:text="${u.employee != null} ? ${u.employee.fullName} : '—'"></td>
+        <td th:text="${u.role.name}"></td>
+        <td>
+          <span th:if="${!u.enabled}" class="tag grey">Disabled</span>
+          <span th:if="${u.enabled and u.lockedUntil != null and u.lockedUntil.isAfter(now)}" class="tag red">Locked</span>
+          <span th:if="${u.enabled and (u.lockedUntil == null or !u.lockedUntil.isAfter(now))}" class="tag green">Active</span>
+          <span th:if="${u.mustChangePassword}" class="tag amber">Temporary password</span>
+        </td>
+        <td th:text="${u.lastLoginAt != null} ? ${@fmt.dateTime(u.lastLoginAt)} : 'Never'"></td>
+        <td class="row-actions">
+          <a th:href="@{/users/{id}(id=${u.id})}">Edit</a>
+          <form th:if="${u.lockedUntil != null and u.lockedUntil.isAfter(now)}" th:action="@{/users/{id}/unlock(id=${u.id})}" method="post" class="inline">
+            <button type="submit" class="link">Unlock</button>
+          </form>
+          <form th:action="@{/users/{id}/delete(id=${u.id})}" method="post" class="inline" data-confirm="Delete this account? The person will no longer be able to sign in.">
+            <button type="submit" class="link danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

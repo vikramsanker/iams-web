@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${title}, ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="(${item.id == null} ? 'New ' : 'Edit ') + ${#strings.toLowerCase(singular)}">Edit</h1>
+    <div class="actions"><a class="btn" th:href="@{${basePath}}">Back to list</a></div>
+  </div>
+  <form class="card form" method="post" th:object="${item}"
+        th:action="${item.id == null} ? @{${basePath}} : @{${basePath + '/' + item.id}}">
+    <div class="errors" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="e : ${#fields.globalErrors()}" th:text="${e}">error</p>
+    </div>
+    <div class="field" th:each="f : ${fields}" th:classappend="${#fields.hasErrors(f.name)} ? 'has-error'">
+      <label th:for="${f.name}" th:text="${f.label}" th:classappend="${f.required} ? 'req'">Label</label>
+      <th:block th:switch="${f.type.name()}">
+        <input th:case="'TEXT'" type="text" th:id="${f.name}" th:name="${f.name}" th:value="${f.value(item)}" th:required="${f.required}">
+        <input th:case="'EMAIL'" type="email" th:id="${f.name}" th:name="${f.name}" th:value="${f.value(item)}" th:required="${f.required}">
+        <input th:case="'DATE'" type="date" th:id="${f.name}" th:name="${f.name}" th:value="${f.value(item)}" th:required="${f.required}">
+        <input th:case="'NUMBER'" type="number" th:id="${f.name}" th:name="${f.name}" th:value="${f.value(item)}" th:required="${f.required}">
+        <textarea th:case="'TEXTAREA'" rows="4" th:id="${f.name}" th:name="${f.name}" th:text="${f.value(item)}" th:required="${f.required}"></textarea>
+        <select th:case="'SELECT'" th:id="${f.name}" th:name="${f.name}" th:required="${f.required}">
+          <option value="">— choose —</option>
+          <option th:each="o : ${f.options}" th:value="${o.value()}" th:text="${o.label()}" th:selected="${f.selected(item, o)}">Option</option>
+        </select>
+        <span th:case="'CHECKBOX'" class="check">
+          <input type="checkbox" value="true" th:id="${f.name}" th:name="${f.name}" th:checked="${f.checked(item)}">
+          <input type="hidden" value="on" th:name="'_' + ${f.name}">
+        </span>
+      </th:block>
+      <small class="help" th:if="${f.help}" th:text="${f.help}">Help</small>
+      <p class="error" th:if="${#fields.hasErrors(f.name)}" th:errors="*{__${f.name}__}">Error</p>
+    </div>
+    <div class="buttons">
+      <button type="submit" class="btn primary">Save</button>
+      <a class="btn" th:href="@{${basePath}}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

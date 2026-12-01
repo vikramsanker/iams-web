@@ -1,0 +1,24 @@
+@name Data Protection & Privacy
+@title Personal data protection checklist (general good practice, e.g. PDPA, GDPR)
+@industries All organisations handling personal data
+== DP-1 | Accountability and governance
+- Is someone responsible for data protection (e.g. a data protection officer) appointed and known to staff? | Appointment; published contact
+- Are data protection policies approved and communicated? | Policies; acknowledgements
+== DP-2 | Records of processing
+- Is there an up-to-date inventory of personal data held, its purpose, location and owner? | Data inventory or register
+== DP-3 | Notice and consent
+- Are individuals told why their data is collected, and is consent obtained where required? | Privacy notices; consent records
+== DP-4 | Access and correction requests
+- Are requests from individuals to access or correct their data handled within the required time? | Request log
+== DP-5 | Retention and disposal
+- Is personal data kept only as long as needed and disposed of securely? | Retention schedule; disposal certificates
+== DP-6 | Protection
+- Are reasonable security safeguards in place for personal data, including access control and encryption? | Access reviews; encryption settings
+== DP-7 | Third parties
+- Do contracts with vendors who process personal data include data protection obligations? | Contracts; vendor assessments
+== DP-8 | Data breach management
+- Is there a breach response process, including assessment and notification of authorities and individuals? | Breach procedure; breach log
+== DP-9 | Transfers
+- Are transfers of personal data to other countries assessed and protected? | Transfer assessments; contract clauses
+== DP-10 | Training
+- Do staff who handle personal data receive data protection training? | Training records

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('User Account', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${user == null} ? 'New account' : 'Edit account'">Account</h1>
+    <div class="actions"><a class="btn" th:href="@{/users}">Back to list</a></div>
+  </div>
+  <form class="card form" method="post" th:object="${form}"
+        th:action="${user == null} ? @{/users/new} : @{/users/{id}(id=${user.id})}">
+    <div class="field" th:classappend="${#fields.hasErrors('username')} ? 'has-error'">
+      <label for="username" class="req">Username</label>
+      <input type="text" th:field="*{username}" required autocomplete="off">
+      <p class="error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('employeeId')} ? 'has-error'">
+      <label for="employeeId">Employee</label>
+      <select th:field="*{employeeId}">
+        <option value="">— not linked (e.g. a service administrator) —</option>
+        <option th:each="e : ${employees}" th:value="${e.id}" th:text="${e}">Employee</option>
+      </select>
+      <small class="help">Link the account to an employee so they can be assigned audits. Resigned employees can't sign in.</small>
+      <p class="error" th:if="${#fields.hasErrors('employeeId')}" th:errors="*{employeeId}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('roleId')} ? 'has-error'">
+      <label for="roleId" class="req">Role</label>
+      <select th:field="*{roleId}" required>
+        <option value="">— choose —</option>
+        <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.name}">Role</option>
+      </select>
+      <p class="error" th:if="${#fields.hasErrors('roleId')}" th:errors="*{roleId}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('enabled')} ? 'has-error'">
+      <label for="enabled1">Account enabled</label>
+      <span class="check"><input type="checkbox" th:field="*{enabled}"></span>
+      <p class="error" th:if="${#fields.hasErrors('enabled')}" th:errors="*{enabled}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('newPassword')} ? 'has-error'">
+      <label for="newPassword" th:classappend="${user == null} ? 'req'" th:text="${user == null} ? 'Temporary password' : 'Reset password'">Password</label>
+      <input type="password" th:field="*{newPassword}" autocomplete="new-password" th:required="${user == null}">
+      <small class="help" th:text="${user == null}
+          ? 'At least ' + ${minLength} + ' characters. The user must change it at first sign-in.'
+          : 'Leave empty to keep the current password. A new one is temporary and must be changed at next sign-in; it also unlocks the account.'">help</small>
+      <p class="error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></p>
+    </div>
+    <div class="buttons">
+      <button type="submit" class="btn primary">Save</button>
+      <a class="btn" th:href="@{/users}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

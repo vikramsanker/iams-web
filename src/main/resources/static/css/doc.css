@@ -1,0 +1,29 @@
+/* Styles for documents shown inside the SOP viewer frame. */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; background: #fff; line-height: 1.55; }
+body.pdf-mode { display: flex; flex-direction: column; overflow: hidden; }
+.doc-head { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 1.25rem; border-bottom: 1px solid #dde3ea; background: #f8fafc; }
+.doc-head h1 { font-size: 1.2rem; margin: .1rem 0 .3rem; }
+.doc-no { font-size: .8rem; color: #5d6b7a; text-transform: uppercase; letter-spacing: .04em; }
+.doc-meta { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; color: #5d6b7a; }
+.doc-actions a { white-space: nowrap; font-size: .9rem; color: #2f6fa8; }
+.banner { padding: .55rem 1.25rem; background: #e8f0f8; color: #1f4e79; font-size: .9rem; }
+.banner.warn { background: #fdf1d6; color: #8a5a00; font-weight: 600; }
+iframe.pdf { flex: 1; width: 100%; border: 0; min-height: 0; }
+.doc-body { max-width: 52rem; margin: 0 auto; padding: 1.5rem 2rem 2rem; }
+.doc-body h1 { font-size: 1.5rem; } .doc-body h2 { font-size: 1.25rem; margin-top: 1.6rem; }
+.doc-body h3 { font-size: 1.08rem; margin-top: 1.3rem; } .doc-body h4, .doc-body h5, .doc-body h6 { font-size: 1rem; }
+.doc-body table, .doc-history table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+.doc-body th, .doc-body td, .doc-history th, .doc-history td { border: 1px solid #c9d2dc; padding: .4rem .55rem; text-align: left; vertical-align: top; }
+.doc-body th, .doc-history th { background: #f3f6f9; }
+.doc-body td p, .doc-body th p { margin: 0; }
+.doc-body img { max-width: 100%; height: auto; }
+.doc-body .center { text-align: center; } .doc-body .right { text-align: right; }
+.doc-history { max-width: 52rem; margin: 0 auto; padding: 0 2rem 2rem; }
+.doc-history h2 { font-size: 1rem; }
+.muted { color: #5d6b7a; } .small { font-size: .85rem; }
+.welcome { display: flex; align-items: center; justify-content: center; background: #fafbfc; }
+.empty-state { max-width: 28rem; text-align: center; color: #5d6b7a; padding: 2rem; }
+.empty-state .big { font-size: 1.1rem; color: #1d2733; }
+@media print { .doc-head .doc-actions, .banner:not(.warn) { display: none; } }

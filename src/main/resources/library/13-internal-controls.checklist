@@ -1,0 +1,23 @@
+@name Internal Controls: Finance & Procurement
+@title Common financial and procurement controls (internal policy audit)
+@industries All organisations
+== IC-1 | Segregation of duties
+- Are incompatible duties (e.g. raising, approving and paying invoices) performed by different people? | Role matrix; system access lists
+== IC-2 | Approval limits
+- Are purchases and payments approved within documented authority limits? | Delegation of authority; sample approvals
+== IC-3 | Vendor master data
+- Are new vendors and changes to bank details verified independently before use? | Vendor change log; call-back records
+== IC-4 | Purchase to pay
+- Are invoices matched to purchase orders and goods or service receipts before payment? | Three-way match records
+== IC-5 | Expense claims
+- Are expense claims supported by receipts and approved by someone other than the claimant? | Claim samples
+== IC-6 | Petty cash
+- Is petty cash counted and reconciled regularly by someone independent? | Count sheets
+== IC-7 | Bank reconciliations
+- Are bank accounts reconciled monthly and reviewed? | Reconciliations with reviewer sign-off
+== IC-8 | Fixed assets
+- Is the fixed asset register complete and physically verified periodically? | Asset register; verification report
+== IC-9 | Contracts
+- Are contracts signed by authorised people and kept in a central register with renewal dates? | Contract register
+== IC-10 | Conflicts of interest
+- Do staff involved in purchasing declare conflicts of interest annually? | Declarations

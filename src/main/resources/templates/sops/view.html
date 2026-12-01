@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <title th:text="${doc.docNo} + ' ' + ${doc.title}">Document</title>
+  <link rel="stylesheet" th:href="@{/css/doc.css}">
+</head>
+<body th:classappend="${rev.pdf} ? 'pdf-mode'">
+  <header class="doc-head">
+    <div>
+      <div class="doc-no" th:text="${doc.docNo} + ' · ' + ${doc.type.label}">SOP-001</div>
+      <h1 th:text="${doc.title}">Title</h1>
+      <div class="doc-meta">
+        <span th:text="'Revision ' + ${rev.revision}">Revision 1</span>
+        <span th:text="'Effective ' + ${rev.effectiveDate}">Effective</span>
+        <span th:text="${doc.departmentName}">Department</span>
+        <span th:if="${doc.owner != null}" th:text="'Owner: ' + ${doc.owner.fullName}">Owner</span>
+        <span th:if="${doc.reviewDate != null}" th:text="'Review due ' + ${doc.reviewDate}">Review</span>
+      </div>
+    </div>
+    <div class="doc-actions">
+      <a th:href="@{/sops/{id}/revisions/{r}/file(id=${doc.id}, r=${rev.id})}" th:text="'Download ' + ${rev.format} + ' (' + ${rev.sizeLabel} + ')'">Download</a>
+    </div>
+  </header>
+  <div class="banner warn" th:if="${superseded}">
+    This is a superseded revision, kept for the record. Don't use it for work.
+  </div>
+  <div class="banner warn" th:if="${doc.status.name() == 'OBSOLETE'}">This document has been withdrawn.</div>
+  <div class="banner" th:if="${doc.summary != null and !superseded}" th:text="${doc.summary}">Summary</div>
+
+  <iframe th:if="${rev.pdf}" class="pdf" title="PDF document"
+          th:src="@{/sops/{id}/revisions/{r}/file(id=${doc.id}, r=${rev.id}, inline=true)}"></iframe>
+
+  <article class="doc-body" th:unless="${rev.pdf}">
+    <div th:if="${html != null}" th:utext="${html}">Converted document</div>
+    <p class="muted" th:if="${html == null}">This Word file couldn't be shown here. Use the download link above to open it in Word.</p>
+    <p class="muted small" th:if="${html != null}">Shown as a web page; some formatting may differ from the original. Download the original for printing.</p>
+  </article>
+
+  <section class="doc-history" th:if="${#lists.size(doc.revisions) > 1 and !rev.pdf}">
+    <h2>Revision history</h2>
+    <table>
+      <tr><th>Rev</th><th>Effective</th><th>Change</th></tr>
+      <tr th:each="r : ${doc.revisions}">
+        <td th:text="${r.revision}"></td><td th:text="${r.effectiveDate}"></td><td th:text="${r.changeNote}"></td>
+      </tr>
+    </table>
+  </section>
+</body>
+</html>

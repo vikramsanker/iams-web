@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Post-audit Follow-up', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>Post-audit follow-up</h1>
+    <div class="actions"><a class="btn" th:href="@{/audit-plans}">Back to plans</a></div>
+  </div>
+  <p class="muted">Completed audits, by cycle and department: when the report went out, when the response came back, and when corrective actions were verified and closed.</p>
+  <div class="table-wrap">
+  <table class="grid">
+    <thead><tr><th>Audit cycle</th><th>Department</th><th>Circulated</th><th>Received</th><th>Verified</th><th>Effectiveness</th><th>Closure</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="r : ${rows}">
+        <td th:text="${r.cycle().code}"></td>
+        <td th:text="${r.department().name}"></td>
+        <td th:text="${r.status()?.circulatedDate}"></td>
+        <td th:text="${r.status()?.receivedDate}"></td>
+        <td th:text="${r.status()?.verifiedDate}"></td>
+        <td th:text="${r.status()?.effectiveness}"></td>
+        <td>
+          <span th:if="${r.status() == null}" class="tag grey">Not started</span>
+          <span th:if="${r.status() != null}" class="tag" th:classappend="${r.status().closeStatus.name() == 'CLOSED'} ? 'green' : 'amber'" th:text="${r.status().closeStatus.label}"></span>
+        </td>
+        <td class="row-actions"><a th:href="@{/audit-plans/post-audit/{c}/{d}(c=${r.cycle().id}, d=${r.department().id})}">Update</a></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(rows)}" class="empty-row"><td colspan="8">No completed audits yet.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

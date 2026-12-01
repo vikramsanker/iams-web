@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${t.name()}, ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${t.name()}">Standard</h1>
+    <div class="actions"><a class="btn" th:href="@{/standards/library}">Back to library</a></div>
+  </div>
+  <p class="muted" th:text="${t.title()} + ' · For: ' + ${t.industries()}">About</p>
+
+  <div class="two-col">
+    <div class="card">
+      <h2 th:text="${#lists.size(t.clauses())} + ' clauses, ' + ${t.questionCount()} + ' questions'">Contents</h2>
+      <div th:each="c : ${t.clauses()}" class="lib-clause">
+        <h3><span class="clause-no" th:text="${c.number()}">1</span> <span th:text="${c.title()}">Title</span></h3>
+        <ul>
+          <li th:each="q : ${c.questions()}">
+            <span th:text="${q.text()}">Question</span>
+            <span class="muted evidence" th:if="${q.evidence() != null}" th:text="'Evidence: ' + ${q.evidence()}">Evidence</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <aside>
+      <div class="card" th:if="${imported}">
+        <h2>Already imported</h2>
+        <p>This standard is already in your standards. Manage its clauses and requirements from there.</p>
+        <p><a class="btn" th:href="@{/requirements}">Requirements</a></p>
+      </div>
+      <form class="card form" method="post" th:unless="${imported}" th:action="@{/standards/library/{id}(id=${t.id()})}">
+        <h2>Import</h2>
+        <p class="muted">Every question becomes a requirement for each department you tick, so auditors see it on that department's checklist.</p>
+        <p th:if="${#lists.isEmpty(departments)}" class="flash err">Add your departments first, under Departments.</p>
+        <fieldset th:unless="${#lists.isEmpty(departments)}">
+          <legend>Departments in scope</legend>
+          <label class="check-row" th:each="d : ${departments}">
+            <input type="checkbox" name="departments" th:value="${d.id}" checked>
+            <span th:text="${d.name}">Dept</span>
+          </label>
+        </fieldset>
+        <div class="buttons"><button type="submit" class="btn primary" th:disabled="${#lists.isEmpty(departments)}">Import standard</button></div>
+      </form>
+    </aside>
+  </div>
+</section>
+</body>
+</html>

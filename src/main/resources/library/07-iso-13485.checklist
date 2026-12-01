@@ -1,0 +1,36 @@
+@name ISO 13485:2016
+@title Medical devices: quality management systems
+@industries Medical devices, healthcare products, contract manufacturing
+== 4.1.6 | Validation of software used in the quality system
+- Is software used in the quality system validated before use and after changes? | Validation records
+== 4.2.3 | Medical device file
+- Is there a medical device file for each device type or family? | Medical device files
+== 4.2.5 | Control of records
+- Are records kept for at least the device lifetime or the regulatory minimum, and protected? | Retention schedule; archives
+== 5.6 | Management review
+- Does management review include complaints, regulatory reports and CAPA? | Review minutes
+== 6.2 | Human resources
+- Is the effectiveness of training checked? | Training effectiveness records
+== 6.4.2 | Contamination control
+- Are controls in place to prevent contamination of product, work environment and personnel? | Cleaning and gowning procedures; environmental monitoring
+== 7.3 | Design and development
+- Are design verification and validation planned, carried out and recorded? | Verification and validation reports
+- Are design changes reviewed, verified and approved before implementation? | Design change records
+== 7.4.1 | Purchasing process
+- Are suppliers evaluated according to risk, with records of monitoring? | Supplier evaluations
+== 7.5.6 | Validation of processes for production and service provision
+- Are processes whose output cannot be fully verified (e.g. sterilisation, sealing) validated? | Process validation reports
+== 7.5.8 | Identification
+- Are products and their status identified throughout production? | Labels; status tags
+== 7.5.9 | Traceability
+- Is traceability maintained to the level required, including for implantable devices? | Device history records
+== 7.6 | Control of monitoring and measuring equipment
+- Is measuring equipment calibrated, identified and protected from adjustment? | Calibration records
+== 8.2.2 | Complaint handling
+- Are complaints documented, investigated and assessed for reporting to authorities? | Complaint files
+== 8.2.3 | Reporting to regulatory authorities
+- Are reportable events submitted to authorities within required timescales? | Vigilance reports
+== 8.3 | Control of nonconforming product
+- Is nonconforming product identified, segregated and dispositioned with justification? | Nonconformance reports
+== 8.5.2 | Corrective action
+- Are corrective actions taken without undue delay and verified for effectiveness? | CAPA records

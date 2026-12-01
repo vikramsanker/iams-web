@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Record Finding', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${existing == null} ? 'Record finding' : 'Edit finding'">Finding</h1>
+    <div class="actions"><a class="btn" th:href="@{/checklist(cycle=${cycle.id}, department=${requirement.department.id})}">Back to checklist</a></div>
+  </div>
+  <dl class="card summary">
+    <dt>Audit cycle</dt><dd th:text="${cycle.code}"></dd>
+    <dt>Department</dt><dd th:text="${requirement.department.name}"></dd>
+    <dt>Standard / clause</dt><dd th:text="${requirement.clause}"></dd>
+    <dt th:if="${requirement.subheader}">Subheader</dt><dd th:if="${requirement.subheader}" th:text="${requirement.subheader}"></dd>
+    <dt>Requirement</dt><dd class="wrap" th:text="${requirement.requirementText}"></dd>
+    <dt th:if="${requirement.objectiveEvidence}">Potential evidence</dt><dd class="wrap" th:if="${requirement.objectiveEvidence}" th:text="${requirement.objectiveEvidence}"></dd>
+  </dl>
+  <form class="card form" method="post" th:object="${entry}"
+        th:action="${existing == null} ? @{/checklist/record/{id}(id=${requirement.id}, cycle=${cycle.id})} : @{/checklist/entries/{id}(id=${existing.id})}">
+    <div class="field-row">
+      <div class="field" th:classappend="${#fields.hasErrors('auditStart')} ? 'has-error'">
+        <label for="auditStart" class="req">Audit start</label>
+        <input type="date" th:field="*{auditStart}" required>
+        <p class="error" th:if="${#fields.hasErrors('auditStart')}" th:errors="*{auditStart}"></p>
+      </div>
+      <div class="field" th:classappend="${#fields.hasErrors('auditEnd')} ? 'has-error'">
+        <label for="auditEnd" class="req">Audit end</label>
+        <input type="date" th:field="*{auditEnd}" required>
+        <p class="error" th:if="${#fields.hasErrors('auditEnd')}" th:errors="*{auditEnd}"></p>
+      </div>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('auditeeId')} ? 'has-error'">
+      <label for="auditeeId" class="req">Auditee</label>
+      <select th:field="*{auditeeId}" required>
+        <option value="">— choose —</option>
+        <option th:each="e : ${auditees}" th:value="${e.id}" th:text="${e}">Employee</option>
+      </select>
+      <small class="help" th:if="${#lists.isEmpty(auditees)}">No active employees are recorded in this department.</small>
+      <p class="error" th:if="${#fields.hasErrors('auditeeId')}" th:errors="*{auditeeId}"></p>
+    </div>
+    <div class="field" th:classappend="${#fields.hasErrors('findingCategoryId')} ? 'has-error'">
+      <label for="findingCategoryId" class="req">Finding</label>
+      <select th:field="*{findingCategoryId}" required>
+        <option value="">— choose —</option>
+        <option th:each="f : ${findingCategories}" th:value="${f.id}" th:text="${f.description} + ' (' + ${f.findingType.label} + ')'">Finding</option>
+      </select>
+      <p class="error" th:if="${#fields.hasErrors('findingCategoryId')}" th:errors="*{findingCategoryId}"></p>
+      <small class="help">A non-compliance finding raises a nonconformity (NC). It is issued to the auditee, who must give the root cause and corrective action, when you mark the audit complete. Write the objective evidence clearly: it becomes the NC statement.</small>
+    </div>
+    <div class="field">
+      <label for="objectiveEvidence">Objective evidence seen</label>
+      <textarea th:field="*{objectiveEvidence}" rows="4"></textarea>
+    </div>
+    <div class="field">
+      <label for="comments">Comments</label>
+      <textarea th:field="*{comments}" rows="4"></textarea>
+    </div>
+    <div class="buttons">
+      <button type="submit" class="btn primary">Save finding</button>
+      <a class="btn" th:href="@{/checklist(cycle=${cycle.id}, department=${requirement.department.id})}">Cancel</a>
+    </div>
+  </form>
+</section>
+</body>
+</html>

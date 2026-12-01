@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('SOP management', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>SOP management</h1>
+    <div class="actions">
+      <a class="btn" th:href="@{/sops}">Open SOP library</a>
+      <a class="btn" th:href="@{/sop-manage/export}">Export register</a>
+      <a class="btn primary" th:href="@{/sop-manage/new}">Upload document</a>
+    </div>
+  </div>
+  <div class="toolbar">
+    <input type="search" class="filter" data-filter="rows" placeholder="Filter by number, title, department…" aria-label="Filter">
+    <span class="count"><span data-count-for="rows" th:text="${#lists.size(docs)}">0</span> documents</span>
+  </div>
+  <div class="table-wrap">
+  <table class="grid" id="rows">
+    <thead><tr><th>No.</th><th>Title</th><th>Type</th><th>Department</th><th>Rev</th><th>Effective</th><th>Review due</th><th>Status</th><th class="row-actions"></th></tr></thead>
+    <tbody>
+      <tr th:each="d : ${docs}">
+        <td class="nowrap" th:text="${d.docNo}"></td>
+        <td><a th:href="@{/sops(doc=${d.id})}" th:text="${d.title}">Title</a></td>
+        <td th:text="${d.type.label}"></td>
+        <td th:text="${d.departmentName}"></td>
+        <td th:text="${d.current != null} ? ${d.current.revision} : ''"></td>
+        <td class="nowrap" th:text="${d.current != null} ? ${d.current.effectiveDate} : ''"></td>
+        <td class="nowrap"><span th:text="${d.reviewDate}"></span> <span class="tag amber" th:if="${d.reviewOverdue}">Overdue</span></td>
+        <td><span class="tag" th:classappend="${d.status.name() == 'ACTIVE'} ? 'green' : 'grey'" th:text="${d.status.label}"></span></td>
+        <td class="row-actions">
+          <a th:href="@{/sop-manage/{id}(id=${d.id})}">Edit</a>
+          <a th:if="${d.status.name() == 'ACTIVE'}" th:href="@{/sop-manage/{id}/revise(id=${d.id})}">New revision</a>
+          <form th:if="${d.status.name() == 'ACTIVE'}" th:action="@{/sop-manage/{id}/withdraw(id=${d.id})}" method="post" class="inline"
+                data-confirm="Withdraw this document? It will no longer appear in the SOP library.">
+            <button type="submit" class="link danger">Withdraw</button>
+          </form>
+          <form th:if="${d.status.name() == 'OBSOLETE'}" th:action="@{/sop-manage/{id}/reinstate(id=${d.id})}" method="post" class="inline">
+            <button type="submit" class="link">Reinstate</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(docs)}" class="empty-row"><td colspan="9">No documents yet.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

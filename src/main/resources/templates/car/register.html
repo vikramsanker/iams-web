@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('NC Register', ~{::section})}">
+<body>
+<section>
+  <div class="page-head">
+    <h1>NC register</h1>
+    <div class="actions"><a class="btn" th:href="@{/corrective-actions/export(view=${view})}">Export to Excel</a></div>
+  </div>
+  <nav class="tabs" aria-label="Filter by status">
+    <a th:href="@{/corrective-actions(view='open')}" th:classappend="${view == 'open'} ? 'active'">Open</a>
+    <a th:href="@{/corrective-actions(view='overdue')}" th:classappend="${view == 'overdue'} ? 'active'">Overdue</a>
+    <a th:href="@{/corrective-actions(view='closed')}" th:classappend="${view == 'closed'} ? 'active'">Closed</a>
+    <a th:href="@{/corrective-actions(view='draft')}" th:classappend="${view == 'draft'} ? 'active'">Drafts (audits in progress)</a>
+    <a th:href="@{/corrective-actions(view='all')}" th:classappend="${view == 'all'} ? 'active'">All issued</a>
+  </nav>
+  <div class="toolbar">
+    <input type="search" class="filter" data-filter="rows" placeholder="Filter by NC, department, person…" aria-label="Filter">
+    <span class="count"><span data-count-for="rows" th:text="${#lists.size(rows)}">0</span> NCs</span>
+  </div>
+  <div class="table-wrap">
+  <table class="grid" id="rows">
+    <thead><tr><th>NC</th><th>Cycle</th><th>Department</th><th>Grade</th><th>Auditor</th><th>Auditee</th><th>Status</th><th>Raised</th><th>Due</th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${rows}">
+        <td><a th:href="@{/car/{id}(id=${c.id})}" th:text="${c.carNo}">NC</a></td>
+        <td th:text="${c.cycle.code}"></td>
+        <td th:text="${c.department.name}"></td>
+        <td th:text="${c.findingCategory.description}"></td>
+        <td th:text="${c.auditor.fullName}"></td>
+        <td th:text="${c.auditee.fullName}"></td>
+        <td><span class="tag" th:classappend="${c.status.tone}" th:text="${c.status.label}"></span></td>
+        <td th:text="${c.raisedDate}"></td>
+        <td><span th:text="${c.currentDue}"></span> <span class="tag red" th:if="${c.overdue}">Overdue</span></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(rows)}" class="empty-row"><td colspan="9">No NCs in this view.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</body>
+</html>

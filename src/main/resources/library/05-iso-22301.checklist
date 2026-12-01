@@ -1,0 +1,31 @@
+@name ISO 22301:2019
+@title Business continuity management systems
+@industries All industries, finance, utilities, logistics, public sector
+== 4.3 | Scope of the business continuity management system
+- Are the products, services and locations covered by business continuity defined? | Scope statement
+== 5.2 | Business continuity policy
+- Is the business continuity policy approved and communicated? | Policy
+== 7.2 | Competence
+- Are people with continuity roles trained and competent? | Training records; role list
+== 8.2.2 | Business impact analysis
+- Has a business impact analysis set recovery priorities and timeframes for activities? | Business impact analysis
+== 8.2.3 | Risk assessment
+- Are risks of disruption to prioritised activities assessed and treated? | Continuity risk assessment
+== 8.3 | Business continuity strategies and solutions
+- Are continuity strategies in place for people, premises, technology, information and suppliers? | Strategy document
+== 8.4.2 | Response structure
+- Is there a defined incident response team with roles, authority and contact details? | Response team list; call tree
+== 8.4.3 | Warning and communication
+- Are procedures in place to alert and communicate with staff, customers and authorities during disruption? | Communication plan; notification tool tests
+== 8.4.4 | Business continuity plans
+- Are continuity plans current, accessible during disruption and owned? | Continuity plans; version history
+== 8.4.5 | Recovery
+- Are there procedures to return to normal operations after an incident? | Recovery procedures
+== 8.5 | Exercise programme
+- Are plans exercised regularly and lessons learned acted on? | Exercise reports; action logs
+== 9.2 | Internal audit
+- Are continuity arrangements audited at planned intervals? | Audit reports
+== 9.3 | Management review
+- Does management review continuity capability and exercise results? | Review minutes
+== 10.1 | Nonconformity and corrective action
+- Are gaps found in exercises or incidents corrected? | Corrective action records

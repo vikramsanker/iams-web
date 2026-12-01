@@ -1,0 +1,49 @@
+@name ISO/IEC 27001:2022
+@title Information security management systems
+@industries All industries, IT, finance, professional services, healthcare
+== 4.3 | Scope of the ISMS
+- Is the scope of the information security management system defined and documented? | Scope statement
+== 5.2 | Information security policy
+- Is the information security policy approved, communicated and reviewed? | Policy; acknowledgement records
+== 6.1.2 | Information security risk assessment
+- Are information security risks assessed with defined criteria and owners? | Risk assessment
+== 6.1.3 | Information security risk treatment
+- Is there a risk treatment plan and a current Statement of Applicability? | Treatment plan; Statement of Applicability
+== 6.2 | Information security objectives
+- Are security objectives measurable and monitored? | Objectives tracker
+== 7.3 | Awareness
+- Do staff know the security policy, their responsibilities and how to report incidents? | Awareness training records; interviews
+== 8.1 | Operational planning and control
+- Are outsourced processes and changes that affect security controlled? | Supplier agreements; change records
+== 9.2 | Internal audit
+- Are ISMS internal audits planned and carried out by impartial auditors? | Audit programme; reports
+== 9.3 | Management review
+- Does management review security performance, risks and improvement opportunities? | Review minutes
+== 10.2 | Nonconformity and corrective action
+- Are security nonconformities and incidents corrected and causes addressed? | Corrective action records
+== A.5.9 | Inventory of information and other associated assets
+- Is there an up-to-date asset inventory with owners? | Asset register
+== A.5.15 | Access control
+- Are access rights granted on a need-to-know basis and reviewed regularly? | Access requests; access review records
+== A.5.18 | Access rights
+- Are access rights removed promptly when staff leave or change roles? | Leaver checklists; account reports
+== A.5.19 | Information security in supplier relationships
+- Are security requirements agreed with suppliers who handle the organisation's information? | Contracts; supplier assessments
+== A.5.24 | Information security incident management planning and preparation
+- Is there an incident response process with roles, contacts and records? | Incident procedure; incident log
+== A.6.3 | Information security awareness, education and training
+- Do all staff complete security awareness training at least yearly? | Training completion report
+== A.6.7 | Remote working
+- Are security measures in place for remote and mobile working? | Remote working policy; VPN and device settings
+== A.7.7 | Clear desk and clear screen
+- Are desks and screens kept clear of sensitive information when unattended? | Walk-through observations
+== A.8.5 | Secure authentication
+- Is multi-factor authentication used for remote access and privileged accounts? | System configuration
+== A.8.8 | Management of technical vulnerabilities
+- Are vulnerabilities identified and patched within defined timeframes? | Patch reports; scan results
+== A.8.13 | Information backup
+- Are backups taken as scheduled and restores tested? | Backup logs; restore test records
+== A.8.15 | Logging
+- Are security-relevant events logged, protected and reviewed? | Log configuration; review records
+== A.8.32 | Change management
+- Are changes to systems approved, tested and recorded? | Change tickets
