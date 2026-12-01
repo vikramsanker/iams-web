@@ -67,9 +67,60 @@ Your data is saved in the `data` folder next to where you started the app. To st
 **Ctrl + C** in the terminal. To start again later, run the same `java -jar` command; the admin password
 setting is only used the first time.
 
-> The built-in database is for trying IAMS out and for small single-computer use. For real use by a
-> team, connect it to SQL Server, PostgreSQL or MySQL as described in
+> The built-in database is for trying IAMS out and for small single-computer use. To run locally with
+> a real database server instead, see 4b below. For use by a team on a server, see
 > [CONFIGURATION.md](CONFIGURATION.md).
+
+### 4b. Or run it locally with SQL Server, PostgreSQL or MySQL
+
+You can also run IAMS on your computer against a real database server, for example to try it the way
+it will run in production. IAMS has a ready-made local setting (a *profile*) for each, so you only
+start the database and then start IAMS with that profile.
+
+**Step 1: start a database server.** The quickest way is **Docker Desktop**
+(https://www.docker.com/products/docker-desktop), using the file included with IAMS. Run ONE of these:
+
+```bash
+docker compose -f deploy/local/docker-compose.yml --profile sqlserver up -d
+docker compose -f deploy/local/docker-compose.yml --profile postgres  up -d
+docker compose -f deploy/local/docker-compose.yml --profile mysql     up -d
+```
+
+This downloads the database the first time, then creates an empty `iams` database and an `iams_app`
+login with the password `IamsLocal#2026`. SQL Server takes about a minute to be ready.
+
+> **SQL Server on an Apple Silicon Mac:** in Docker Desktop, go to Settings → General and tick
+> *Use Rosetta for x86_64/amd64 emulation on Apple Silicon* first, because Microsoft's SQL Server image
+> is built for Intel processors.
+
+Prefer a normal installation to Docker? Set the database up once by hand:
+
+| Database | Install | Create the IAMS database and login |
+|---|---|---|
+| SQL Server (Windows) | Install **SQL Server 2022 Express or Developer** (free). In *SQL Server Configuration Manager*, enable TCP/IP and set port 1433; in SSMS, turn on *SQL Server and Windows Authentication mode*; restart the service. | Run the SQL in [CONFIGURATION.md → 3.1](CONFIGURATION.md#31-on-premises-or-in-a-virtual-machine) with the password `IamsLocal#2026`. |
+| PostgreSQL (macOS) | `brew install postgresql@16` then `brew services start postgresql@16` | `psql postgres -c "CREATE ROLE iams_app LOGIN PASSWORD 'IamsLocal#2026';" -c "CREATE DATABASE iams OWNER iams_app;"` |
+| PostgreSQL (Windows) | Installer from https://www.postgresql.org/download/windows/ | Run the same two SQL statements in *SQL Shell (psql)* |
+| MySQL (macOS) | `brew install mysql` then `brew services start mysql` | `mysql -u root -e "CREATE DATABASE iams CHARACTER SET utf8mb4; CREATE USER 'iams_app'@'localhost' IDENTIFIED BY 'IamsLocal#2026'; GRANT ALL ON iams.* TO 'iams_app'@'localhost';"` |
+| MySQL (Windows) | *MySQL Installer* from https://dev.mysql.com/downloads/installer/ | Run the same SQL in *MySQL Command Line Client* |
+
+If you use a different password, port or database name, set `IAMS_DB_PASSWORD` (and `IAMS_DB_URL` if
+needed) before starting IAMS.
+
+**Step 2: start IAMS with the matching profile** (`sqlserver`, `postgres` or `mysql`):
+
+```bash
+IAMS_ADMIN_PASSWORD='Choose-A-Temporary-Pass1' java -jar target/iams-web-1.0.0.jar --spring.profiles.active=postgres
+```
+
+On Windows PowerShell, set `$env:IAMS_ADMIN_PASSWORD` first as in step 4, then
+`java -jar target\iams-web-1.0.0.jar --spring.profiles.active=postgres`.
+
+IAMS creates its tables on first start, then works exactly as with the built-in database. To stop the
+Docker database, run the same `docker compose` command with `down` instead of `up -d`; add `-v` to
+delete its data as well.
+
+These local passwords are fine for your own computer. For a shared or production server, follow
+[CONFIGURATION.md](CONFIGURATION.md) and use your own strong passwords.
 
 ## 5. First sign-in
 

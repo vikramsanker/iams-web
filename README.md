@@ -1,256 +1,211 @@
-# IAMS: Internal Audit Management System (web)
+# IAMS: Internal Audit Management System
 
-Internal audit management for any organisation (manufacturers, service firms, hospitals, food
-producers, laboratories, public bodies). You audit against whatever criteria you choose: ISO
-standards, regulations, customer requirements or your own policies. It plans audits, runs checklists,
-raises nonconformities and tracks them to verified closure, and reports on all of it.
+**Free, open-source internal audit management for small and medium-sized organisations in any industry.**
 
-Built with Spring Boot 3.5, Thymeleaf, Spring Security, Spring Data JPA and Flyway. It runs on SQL
-Server in production and on an embedded H2 database for local use and tests. It began as a university
-project (a VB.NET desktop app) and was rebuilt as a secure web application so that small and
-medium-sized businesses can use it for free.
+IAMS takes your internal audits out of spreadsheets and email. Plan audits, run checklists, raise
+nonconformities and track every corrective action through to verified closure, keep your SOPs under
+control, and see where you stand on one dashboard, all in a web browser.
 
-Run `mvn verify` after every change. The tests cover sign-in, permissions, every screen, the audit
-and NC workflows, the checklist library and SOPs. With Docker running, they also run against real
-PostgreSQL and MySQL databases.
+It works for manufacturers, professional services firms, hospitals and clinics, food producers,
+laboratories, logistics companies and public bodies. You audit against whatever you choose: ISO
+standards, regulations, customer requirements or your own policies.
 
-## Download
+---
+
+## Features
+
+**Audit planning and checklists**
+- Audit cycles and audit plans by department, standard, auditor and date
+- Auditor independence enforced: nobody can be planned to audit their own department
+- Department checklists where auditors record a finding and objective evidence for every requirement
+- Recording the actual audit, and post-audit follow-up (report circulated, response received, verified, closed)
+
+**Nonconformities and corrective actions**
+- Non-compliant findings become numbered nonconformities (NCs), issued to the auditee when the audit is complete
+- Auditee submits root cause, correction, corrective action and a target date
+- Auditor accepts or returns the response; auditee uploads closure evidence; auditor verifies and closes or rejects
+- Response deadlines per finding grade (for example 14 days for a major NC), with overdue tracking
+- Full history of who did what and when, ready for your certification auditor
+- "My NC actions" for every user, with a count of items waiting in the menu, plus an organisation-wide NC register
+
+**Ready-made checklist library**
+- 15 checklists you can import in one click and assign to departments:
+
+  | Management systems | Industry-specific | Good practice |
+  |---|---|---|
+  | ISO 9001 quality | ISO 22000 food safety | Data protection & privacy |
+  | ISO 14001 environment | ISO 13485 medical devices | Internal controls: finance & procurement |
+  | ISO 45001 health & safety | IATF 16949 automotive | Patient safety & clinical care |
+  | ISO/IEC 27001 information security | AS9100D aerospace | |
+  | ISO 22301 business continuity | EU GMP pharmaceuticals | |
+  | ISO 50001 energy | ISO/IEC 17025 laboratories | |
+
+- Or create your own criteria: an internal policy, a regulation or a customer code of conduct
+- Checklists are plain text files, so adding one for your standard needs no programming
+
+**SOPs and controlled documents**
+- Library of SOPs, policies, work instructions and forms, grouped by department and searchable
+- PDF and Word documents open inside the page, beside the list
+- Revisions with change notes; superseded revisions kept on record; documents due for review flagged
+
+**Dashboard and reports**
+- Open and overdue NCs, NCs closed this year and the average days to close them, audit cycle
+  progress, compliance rate
+- Charts of NCs by stage, department and age; compliance trend across cycles
+- Reports by audit cycle and department; every list filters as you type and exports to Excel
+
+**Administration**
+- Roles with per-screen access rights, enforced on the server
+- User accounts linked to employees; departments; finding categories with response deadlines
+- Your organisation's name in the header
+
+---
+
+## Quick start
+
+You need **Java 21** ([Temurin](https://adoptium.net)) and **Maven 3.9+**.
 
 ```bash
 git clone https://github.com/vikramsanker/iams-web.git
 cd iams-web
+mvn verify
+IAMS_ADMIN_PASSWORD='Choose-A-Temporary-Pass1' java -jar target/iams-web-1.0.0.jar
 ```
 
-Or use **Code → Download ZIP** on the GitHub page and unzip it.
+On Windows PowerShell, set `$env:IAMS_ADMIN_PASSWORD = "Choose-A-Temporary-Pass1"` first, then run
+`java -jar target\iams-web-1.0.0.jar`.
 
-## Requirements
+Open **http://localhost:8080**, sign in as **`admin`** with that password and choose your own. Data is
+kept in the built-in database in the `data` folder. No database server is needed to try IAMS.
 
-- JDK 21 or newer
-- Maven 3.9+ (`brew install maven` on macOS). Once it's installed, you can add the official Maven
-  wrapper with `mvn -N wrapper:wrapper`, so others can build with `./mvnw`.
+**Then follow [INSTALL.md](INSTALL.md)** to set up your departments, users, standards and first audit.
 
-## Run it locally
+### Run locally with SQL Server, PostgreSQL or MySQL
 
 ```bash
-mvn verify                      # compile and run all tests
-IAMS_ADMIN_PASSWORD='choose-a-temporary-one' mvn spring-boot:run
+docker compose -f deploy/local/docker-compose.yml --profile postgres up -d    # or sqlserver, mysql
+java -jar target/iams-web-1.0.0.jar --spring.profiles.active=postgres         # matching profile
 ```
 
-Open http://localhost:8080 and sign in as `admin` with that password. You'll be asked to choose your own
-password straight away. If you leave `IAMS_ADMIN_PASSWORD` unset, a one-time password is generated and
-printed in the log on first start. There is no built-in password.
+See [INSTALL.md, section 4b](INSTALL.md#4b-or-run-it-locally-with-sql-server-postgresql-or-mysql) for
+details, including setting the databases up without Docker.
 
-Local data is kept in `./data/iams.mv.db` (H2). Delete that file to start again.
+---
 
-## Install and configure
+## Deploying for your team
 
-- **[INSTALL.md](INSTALL.md)**: download, build, first run, first sign-in and setting up your organisation.
-- **[CONFIGURATION.md](CONFIGURATION.md)**: connecting to SQL Server (including Azure SQL and Amazon RDS),
-  PostgreSQL or MySQL; running on a Windows server, a Linux server or Docker; HTTPS; backups and upgrades.
-- **[config/application.properties.example](config/application.properties.example)**: a settings file
-  to copy and fill in.
-
-## What changed from the original VB.NET version
-
-| Area | Old app | Web app |
-|---|---|---|
-| Database login | `sa` password compiled into the `.exe` | Login comes from environment variables, with rights on one database only |
-| Passwords | 3DES-encrypted with the username as key; admins could read them | bcrypt hashes; nobody can read them. Admins set a temporary password that must be changed |
-| Back door | A hard-coded administrator login always worked | Removed. The first admin is created once, with a password you supply or a generated one |
-| SQL | Text from input boxes pasted into SQL | All queries parameterised (Spring Data / JPQL) |
-| Permissions | Role only hid buttons | Every screen is checked on the server, per request (`Permission.java`) |
-| Brute force | None | Account locks for 15 min after 5 wrong passwords; resigned employees can't sign in |
-| Web protection | n/a | CSRF tokens on every form, strict Content-Security-Policy, HttpOnly session cookie |
-| Excel export | Unescaped XML, crashed on blanks, dropped the last row | Real `.xlsx` (Apache POI), with formula-injection protection |
-| Job Request, Clients | Calibration-lab job requests (save button commented out) | Removed: IAMS is now a general audit tool for any industry |
-| Change Default Password button | Opened Job Request | Every user has **Change password** in the top bar |
-| Database Configuration screen | Saved settings nothing read | Removed; configure with the environment variables above |
-
-### Screens
-
-- **Dashboard** (landing page): headline figures (open and overdue NCs, closed this year with average days
-  to close, current cycle progress, compliance rate), your own waiting NCs and audits, audits in the next
-  14 days, and charts of NCs by stage, by department and by age, plus compliance rate by cycle.
-  Organisation-wide figures are shown only to people with Audit Plans, Audit Cycles, Reports or
-  NC Register access.
-- **My NC actions** (everyone): NCs waiting for you as auditee or auditor, with a count badge in the menu.
-- **SOPs & documents** (everyone): the controlled document library (see below).
-- **Audit Management:** Audit Cycles · Audit Plans (with *Record result* and *Post-audit follow-up*) ·
-  Audit Checklist · Standards & Criteria (with the **checklist library**) · Clauses · Requirements ·
-  NC Register · Reports
-- **Configuration:** Employees · User Accounts · Roles · Access Rights · Departments · Finding Categories ·
-  SOP Management
-
-Every list can be filtered as you type and exported to Excel.
-
-### Checklist library
-
-Under **Standards & Criteria → Import from checklist library**, admins can import a ready-made checklist
-in one step. Each import creates the standard, its clauses and one requirement per question for every
-department you tick. You can then edit, add or remove requirements as usual.
-
-| Checklist | For |
+| | |
 |---|---|
-| ISO 9001:2015 quality | All industries |
-| ISO 14001:2015 environment | All industries |
-| ISO 45001:2018 health & safety | All industries |
-| ISO/IEC 27001:2022 information security | All industries, especially IT, finance, services, healthcare |
-| ISO 22301:2019 business continuity | All industries, especially finance, utilities, logistics, public sector |
-| ISO 50001:2018 energy | Facilities, manufacturing, data centres |
-| ISO 22000:2018 food safety | Food and beverage, catering, packaging |
-| ISO 13485:2016 medical devices | Medical device makers |
-| IATF 16949:2016 automotive | Automotive suppliers |
-| AS9100D aerospace | Aerospace and defence |
-| EU GMP Part I | Pharmaceuticals, biotech |
-| ISO/IEC 17025:2017 laboratories | Testing, calibration and medical labs |
-| Data Protection & Privacy | Anyone handling personal data (PDPA, GDPR-style) |
-| Internal Controls: Finance & Procurement | Any organisation (internal policy audit) |
-| Patient Safety & Clinical Care | Hospitals, clinics, aged care |
+| **Databases** | Microsoft SQL Server 2016+ (incl. Express, Azure SQL, Amazon RDS) · PostgreSQL 13+ · MySQL 8.0+ · H2 (built in, for trying out) |
+| **Servers** | Windows Server (as a service) · Linux (systemd) · Docker / any container platform |
+| **Settings** | Copy [`config/application.properties.example`](config/application.properties.example) to `config/application.properties`, or use environment variables |
 
-The questions are written for IAMS and summarise each clause. They are not the text of the standards, so
-auditors still need the standards themselves. The checklists are plain text files in
-`src/main/resources/library/`, so you can add your own or edit these without changing code; the format
-is described in `library/README.txt`.
+Step-by-step instructions for each database and server, HTTPS, backups and upgrades are in
+**[CONFIGURATION.md](CONFIGURATION.md)**. Ready-made files are in [`deploy/`](deploy): Docker Compose,
+a Linux service, a Windows service and an nginx HTTPS example.
 
-You aren't limited to the library: a "standard" can be any set of criteria, such as a regulation,
-a customer's code of conduct or an internal policy. Create it under Standards & Criteria and add
-clauses and requirements yourself.
+---
 
-### SOPs and controlled documents
+## Documentation
 
-**SOPs & documents** in the menu is open to everyone. It lists the documents in use, grouped by
-department, with a search box. Clicking one opens it in a viewer frame beside the list, without leaving
-the page:
-
-- **PDF** files open in the browser's built-in PDF viewer inside the frame.
-- **Word** files (.docx, and older .doc) are converted to a web page in the frame, keeping headings, bold,
-  italics, lists, tables, links and pictures. Fonts and page layout aren't kept. Old .doc files show text only.
-- Every document has a **Download** link for the original file. The link to the open document can be
-  copied from the address bar.
-
-People with the **SOP Management** permission can:
-
-- upload documents with a number, title, type, department (or organisation-wide), owner, summary and
-  review date
-- issue **new revisions**, which keeps every earlier revision as *superseded* (visible only to SOP managers)
-- **withdraw** or reinstate documents
-- export the document register to Excel
-
-Documents past their review date are flagged. Only genuine PDF and Word files are accepted (the file
-contents are checked, not just the name), up to 25 MB.
-
-### Audit workflow
-
-1. Set up departments, employees, standards (or import them from the library), clauses, requirements
-   (per department) and finding categories.
-2. Create an **audit cycle** and **audit plans**: department, standard, auditor and date. As in the old
-   app, an auditor can't audit their own department; this is now enforced rather than just filtered.
-3. The auditor opens **Audit Checklist**, picks the cycle and department, and records a finding for each
-   requirement. Only the planned auditor of an open audit can record or change findings.
-4. The auditor clicks **Mark audit complete**, which freezes the findings and issues any NCs (below).
-5. The plan owner uses **Record result** on the plan, then **Post-audit follow-up** (report circulated,
-   response received, verified, closed).
-6. **Reports** shows the status table per cycle, findings by category (cycle/department, department, cycle,
-   overall), the compliance rate per cycle and the number of auditors per cycle.
-
-### Nonconformity (NC) life cycle
-
-```
- Checklist finding graded Non-Compliance
-        │  draft NC created (auditor can still edit the finding)
-        ▼
- Auditor marks audit complete ──▶ NC issued to the auditee, response due in N days
-        ▼
- Auditee submits root cause, correction, corrective action and target date
-        ▼
- Auditor reviews ── return with reason ──▶ back to auditee
-        │ accept
-        ▼
- Auditee carries out actions, uploads evidence files and submits
-        ▼
- Auditor verifies ── reject with reason (optional new target date) ──▶ back to auditee
-        │ close
-        ▼
- Closed
-```
-
-- NC numbers are `NC-<year>-<sequence>`. The NC statement is built from the requirement, the
-  objective evidence and the auditor's comments.
-- **Response deadlines** are set per finding category (*Days for auditee response* under Finding
-  Categories; 30 if blank, e.g. 14 for a major NC). An NC is **overdue** when the response is late, or
-  when actions aren't evidenced by the auditee's target date.
-- Only the assigned **auditee** can respond and upload evidence. Only the **auditor** (or someone with
-  **NC Register** access) can accept, return, verify, reject or reassign. Only NC Register users can
-  cancel. Every step is recorded in the NC's history with who, when and why.
-- **Evidence files:** PDF, images, Office documents, text, CSV, email (.msg/.eml) or ZIP; up to 10 MB
-  each and 20 per NC. They're stored in the database and always downloaded as attachments, never shown
-  in the browser. Files can be removed until they're submitted for verification.
-- **Auditees need a sign-in account** linked to their employee record. The NC page warns when they
-  don't have one; you can then create one or reassign the NC.
-- The **NC Register** (all departments, with Open / Overdue / Closed / Draft views) exports to Excel.
-
-### Behaviour differences to be aware of
-
-- **The role belongs to the user account, not the employee.** That lets an admin account exist without an
-  employee record. Link an account to an employee so they can be assigned audits.
-- **Access-rights changes take effect at the user's next sign-in.**
-- The **Administrator** role always has every permission and can't be renamed or deleted, so nobody can
-  lock everyone out.
-- Audit plans are created one per standard and auditor. The old screen could create several at once from
-  checkbox grids; this could be added back if your team relies on it.
-- Requirements are created one at a time. The old screen could create one per selected clause × department.
-- User photos (the old `Photo` column) aren't carried over.
-
-## Moving data from the old database
-
-The new schema is cleaner but maps closely to the old tables:
-
-| Old table | New table |
+| Document | What's in it |
 |---|---|
-| `Department` | `department` |
-| `iamsrole`, `ButtonList`, `RoleButton` | `app_role`, `role_permission` |
-| `Employee` | `employee` (role moved to `app_user`) |
-| `Userdata` | `app_user`. **Don't** copy passwords: set temporary ones in User Accounts |
-| `Client`, `Country` | `client` (country is text) |
-| `Standards`, `Clause`, `Requirements` | `audit_standard`, `clause`, `requirement` |
-| `FCategory` | `finding_category` |
-| `AuditCycle`, `AuditPlan`, `AuditActual`, `PostAuditStatus` | `audit_cycle`, `audit_plan`, `audit_actual`, `post_audit_status` |
-| `Compliance` | `checklist_entry` |
-| (new) | `corrective_action`, `car_event`, `car_attachment`, `file_content` |
-| (new) | `sop_document`, `sop_revision` |
-| `JobRequest`, `Client` | removed (version 3 migration drops them) |
+| [INSTALL.md](INSTALL.md) | Install, first sign-in, setting up your organisation, running your first audit |
+| [CONFIGURATION.md](CONFIGURATION.md) | Databases, servers, Docker, HTTPS, backups, upgrades, all settings, troubleshooting |
+| [config/application.properties.example](config/application.properties.example) | Settings file to copy and fill in |
+| [src/main/resources/library/README.txt](src/main/resources/library/README.txt) | How to write your own checklist |
 
-A one-off migration script can be written once the old database's schema is available. It wasn't
-included in the code I received.
+---
 
-## Project layout
+## How an audit flows
+
+```
+ Plan audit ──▶ Auditor records findings ──▶ Mark audit complete
+                                                     │
+                     non-compliant findings become NCs, issued to auditees
+                                                     ▼
+ Auditee: root cause, correction, corrective action, target date
+                                                     ▼
+ Auditor reviews ── returns with reason ──▶ back to auditee
+                                                     │ accepts
+                                                     ▼
+ Auditee carries out actions and uploads evidence
+                                                     ▼
+ Auditor verifies ── rejects with reason ──▶ back to auditee
+                                                     │ closes
+                                                     ▼
+                                                  Closed
+```
+
+---
+
+## Security
+
+IAMS holds audit findings and evidence, so security is part of the design:
+
+- Passwords stored only as bcrypt hashes; temporary passwords must be changed at first sign-in
+- Accounts lock after repeated wrong passwords; leavers marked as resigned can't sign in
+- Every screen permission-checked on the server, not just hidden in the menu
+- All database access parameterised (no SQL injection)
+- CSRF protection on every form, a strict Content Security Policy, HttpOnly session cookies,
+  and framing allowed only from IAMS's own pages
+- Uploaded files checked by their contents; Word documents converted safely before display; evidence
+  always downloaded, never run in the browser
+- Excel exports protected against formula injection
+- No built-in passwords: the first administrator's password comes from your configuration, or is generated once
+
+Found a vulnerability? Please report it privately through GitHub's **Security → Report a vulnerability**
+rather than in a public issue.
+
+---
+
+## Built with
+
+Java 21 · Spring Boot 3.5 · Spring Security · Spring Data JPA / Hibernate · Thymeleaf · Flyway ·
+Apache POI. No JavaScript framework; pages work without JavaScript, which only adds filtering, report
+bars and convenience.
 
 ```
 src/main/java/com/iams
-  domain/      JPA entities and enums (Permission.java lists the screens)
-  repo/        Spring Data repositories (all queries parameterised)
-  security/    sign-in, lockout, first-admin setup, forced password change
-  service/     NC workflow, dashboard, reports, Excel export
-  web/         controllers; web/crud has the generic list/edit/export screens, web/car the NC screens
-src/main/resources/library/      ready-made checklists (one text file per standard)
+  domain/      entities and enums (Permission.java lists the screens and their access rights)
+  repo/        database queries
+  security/    sign-in, lockout, first administrator, forced password change
+  service/     NC workflow, dashboard, reports, checklist library, SOPs, Excel export
+  web/         screens; web/crud has the generic list/edit/export screens
 src/main/resources
-  db/migration/{sqlserver,h2}/   Flyway schema scripts (kept in step)
-  templates/   Thymeleaf pages
-  static/      CSS and a small script (filtering, confirmations, report bars)
-src/test       integration tests (H2, in memory)
+  db/migration/{sqlserver,postgresql,mysql,h2}/   database scripts, one folder per database
+  library/     ready-made checklists (one text file per standard)
+  templates/   pages
+  static/      styles and a small script
+src/test       automated tests (built-in database; PostgreSQL and MySQL too when Docker is running)
+deploy/        Docker, Linux, Windows and nginx examples
 ```
 
-## Licence
+IAMS began as a university project, a Windows desktop application in VB.NET. It was rebuilt as a
+secure web application so that small and medium-sized businesses can use it for free.
 
-IAMS is free and open-source software under the [Apache License 2.0](LICENSE). You may use, modify
-and distribute it, including commercially, as long as you keep the licence and copyright notices.
-It comes without warranty. Test it with your own data and processes before relying on it.
-
-The checklist library summarises the topics of each standard in its own words. It is not a copy of
-any standard; buy the standards from ISO, IATF, SAE or the relevant body for their full requirements.
+---
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome via GitHub issues. New checklists are plain text
-files in `src/main/resources/library/`, so adding one for your industry needs no Java. Please run
-`mvn verify` before opening a pull request.
+Bug reports, ideas and pull requests are welcome; please open an
+[issue](https://github.com/vikramsanker/iams-web/issues) first for larger changes.
+
+- **New checklists** are the easiest contribution: add a text file to `src/main/resources/library/`
+  following [its format](src/main/resources/library/README.txt). Please write the questions in your own
+  words; don't copy text from the standards.
+- Run `mvn verify` before opening a pull request. Have Docker running to include the PostgreSQL and
+  MySQL tests.
+- Database changes go in a new `V<n>__description.sql` script in **each** of the four
+  `db/migration` folders. Never edit a script that has already been released.
+
+---
+
+## Licence
+
+IAMS is free and open-source software under the [Apache License 2.0](LICENSE). You may use, modify and
+distribute it, including commercially, as long as you keep the licence and copyright notices. It comes
+without warranty, so test it with your own data and processes before relying on it.
+
+The checklist library summarises the topics of each standard in its own words and is not a copy of any
+standard. For their full requirements, obtain the standards from ISO, IATF, SAE or the relevant body.

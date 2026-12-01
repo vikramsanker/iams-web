@@ -1,0 +1,80 @@
+# A database server on your own computer for running IAMS locally. Pick ONE with --profile:
+#
+#   docker compose -f deploy/local/docker-compose.yml --profile sqlserver up -d
+#   docker compose -f deploy/local/docker-compose.yml --profile postgres  up -d
+#   docker compose -f deploy/local/docker-compose.yml --profile mysql     up -d
+#
+# then start IAMS with the matching profile, e.g.
+#   java -jar target/iams-web-1.0.0.jar --spring.profiles.active=postgres
+#
+# Stop:   docker compose -f deploy/local/docker-compose.yml --profile <name> down
+# Reset:  add -v to "down" to delete the database too.
+#
+# These passwords are for a local machine only. Change them (and the IAMS_DB_PASSWORD you start IAMS
+# with) if the computer is shared or reachable from the network.
+
+services:
+
+  # ---- Microsoft SQL Server 2022 (Developer edition) ------------------------------------------------
+  # On Apple Silicon Macs: Docker Desktop -> Settings -> General -> tick "Use Rosetta for x86_64/amd64
+  # emulation on Apple Silicon".
+  sqlserver:
+    profiles: ["sqlserver"]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-IamsLocalSa#2026}"
+    ports: ["1433:1433"]
+    volumes: ["iams-sqlserver:/var/opt/mssql"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  # Creates the IAMS database and iams_app login once SQL Server is up, then exits.
+  sqlserver-init:
+    profiles: ["sqlserver"]
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD:-IamsLocalSa#2026}"
+      APP_PASSWORD: "${IAMS_DB_PASSWORD:-IamsLocal#2026}"
+    volumes: ["./sqlserver-init.sql:/init.sql:ro"]
+    entrypoint: ["/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -C -S sqlserver -U sa -P \"$$MSSQL_SA_PASSWORD\" -v APP_PASSWORD=\"$$APP_PASSWORD\" -i /init.sql"]
+    restart: "no"
+
+  # ---- PostgreSQL 16 ----------------------------------------------------------------------------------
+  postgres:
+    profiles: ["postgres"]
+    image: postgres:16
+    environment:
+      POSTGRES_DB: iams
+      POSTGRES_USER: iams_app
+      POSTGRES_PASSWORD: "${IAMS_DB_PASSWORD:-IamsLocal#2026}"
+    ports: ["5432:5432"]
+    volumes: ["iams-postgres:/var/lib/postgresql/data"]
+
+  # ---- MySQL 8.4 --------------------------------------------------------------------------------------
+  mysql:
+    profiles: ["mysql"]
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: iams
+      MYSQL_USER: iams_app
+      MYSQL_PASSWORD: "${IAMS_DB_PASSWORD:-IamsLocal#2026}"
+      MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD:-IamsLocalRoot#2026}"
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports: ["3306:3306"]
+    volumes: ["iams-mysql:/var/lib/mysql"]
+
+volumes:
+  iams-sqlserver:
+  iams-postgres:
+  iams-mysql:

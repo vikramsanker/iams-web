@@ -25,6 +25,10 @@ IAMS reads its settings in this order. A later source overrides an earlier one:
 Whichever you use, keep database passwords out of source control and readable only by the account that
 runs IAMS.
 
+For running IAMS **on your own computer** against SQL Server, PostgreSQL or MySQL, there are ready-made
+local profiles and a Docker file: see [INSTALL.md → 4b](INSTALL.md#4b-or-run-it-locally-with-sql-server-postgresql-or-mysql).
+This guide is for shared and production servers.
+
 ## 2. Choose a database
 
 | Database | Versions | Good for |
